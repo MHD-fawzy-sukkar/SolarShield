@@ -1,0 +1,5 @@
+/.venv/
+/elpv-dataset/
+/el_prepared/
+**/__pycache__/
+**/.ipynb_checkpoints/
