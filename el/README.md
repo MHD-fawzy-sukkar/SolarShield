@@ -2,6 +2,30 @@
 
 Fawzy prepares the EL data. Mohammad trains the four-class model, Lana evaluates it on the frozen test split, and Obada integrates the verified inference function. The EL model expects an individual solar-cell image from an electroluminescence capture.
 
+## Start a baseline run
+
+The cell-level baseline is ready for developing and trying the training pipeline while the module-level protocol is being decided. It uses 1,828 training, 397 validation and 399 test cells. Use training and validation for this work. Reserve the final test results for the approved split.
+
+Check out the updated branch and run the following after [setting up the dependencies and ELPV images](#windows-setup). The explicit similarity review selects the cell-level baseline even if a local module map is present.
+
+```powershell
+.\.venv\Scripts\python.exe el/prepare_elpv.py --similarity-review el/similarity_groups.csv
+```
+
+From the project root, load the three splits and the loss in the training code.
+
+```python
+from pathlib import Path
+
+from el.elpv_dataset import create_training_setup
+
+prepared = Path("../SolarShield_EL_Prepared")
+images = Path("elpv-dataset/src/elpv_dataset/data")
+train_loader, val_loader, test_loader, criterion = create_training_setup(prepared, images)
+```
+
+The setup uses four class weights calculated directly from `train.csv`. Use `criterion(logits, labels)` with the four-output ResNet18. On a GPU, move the model, batches and criterion to the same device. Use validation macro-F1 to choose a checkpoint. If the approved split changes membership, start final training from the original pretrained weights and select a new checkpoint on the approved validation split.
+
 ## Windows setup
 
 Run from the SolarShield project root with Python 3.11. The local environment uses the matched CPU builds of PyTorch and torchvision.
@@ -20,10 +44,9 @@ git clone https://github.com/zae-bayern/elpv-dataset.git elpv-dataset
 git -C elpv-dataset checkout 93e82ae507c36b3f2c8227eade8b792fcbefcca6
 ```
 
-Prepare the data with the CLI, or open `el/EL.ipynb` in JupyterLab from the environment and run all cells.
+Use the baseline command above, or open `el/EL.ipynb` in JupyterLab. Run the optional similarity audit after generating the splits.
 
 ```powershell
-.\.venv\Scripts\python.exe el/prepare_elpv.py
 .\.venv\Scripts\python.exe el/audit_elpv_similarity.py
 .\.venv\Scripts\python.exe -m jupyterlab
 ```
@@ -40,30 +63,20 @@ The prepared files go to `SolarShield_EL_Prepared/` next to the project folder. 
 - ELPV's public labels contain no module IDs. The review reduces overlap between suspected related images. Assessing performance on unseen modules still requires verified cell-to-module metadata or external EL data from separate modules.
 - Some valid cells are very dark. For example, `cell1836.png` and `cell1896.png` have intensity ranges of 5–55 and 2–61 out of 255 and each has annotation level 1. Review cases such as these before introducing quality thresholds. Preserve them while validating whether contrast adjustment helps.
 
-## Training and inference contract
+## Module-held-out evaluation
 
-- Use the three generated split CSVs and the weights in `dataset_metadata.json` together. Image paths are relative to the dataset root. Fetch the images separately under the [ELPV dataset license](https://github.com/zae-bayern/elpv-dataset/blob/93e82ae507c36b3f2c8227eade8b792fcbefcca6/LICENSE).
-- Baseline input is 224 × 224, grayscale replicated to three channels, with bilinear resize and ImageNet normalization. Horizontal/vertical flips and quarter turns are training-only. Use the same `dataset.py` and `img_size` in training, evaluation and deployment.
-- Start with weighted cross-entropy using the values in `recommended_class_weights` in class-ID order. Keep `use_weighted_sampler=False` for this run. Compare any alternative sampling or weighting on validation. Track macro-F1, per-class recall and the confusion matrix, with separate mono/poly metrics where sample counts support them. Freeze validation decisions before evaluating the test set.
-- `preprocess_el_image` produces `[1, 3, H, W]` and matches validation/test preprocessing. The API should request an individual EL cell image and explain the difference between model confidence and the dataset’s defect-probability category. Use validation to select any review threshold and qualify it on images from separate modules or capture setups.
+For the supervisor's protocol, obtain a verified CSV with headers `image_path,module_id`. Use the image paths from ELPV's `labels.csv` and one stable ID per source module. The map must cover every retained cell. The public ELPV release provides cell type and defect probability, and the authors' Jülich archive mirrors the same dataset. [Official ELPV archive](https://doi.org/10.26165/JUELICH-DATA/GCBNMA)
 
-Run this from the project root after preparing the data to load the splits and loss for a four-output ResNet18.
-
-```python
-import json
-from pathlib import Path
-
-import torch
-
-from el.elpv_dataset import create_dataloaders
-
-prepared = Path("../SolarShield_EL_Prepared")
-images = Path("elpv-dataset/src/elpv_dataset/data")
-train_loader, val_loader, test_loader = create_dataloaders(prepared, images)
-
-metadata = json.loads((prepared / "dataset_metadata.json").read_text(encoding="utf-8"))
-class_weights = torch.tensor(metadata["recommended_class_weights"], dtype=torch.float32)
-criterion = torch.nn.CrossEntropyLoss(weight=class_weights)
+```powershell
+.\.venv\Scripts\python.exe el/prepare_elpv.py --require-module-split --module-map path/to/module_ids.csv --output ../SolarShield_EL_Module_Prepared
 ```
 
-Move the model, batches and loss to the same device when training on a GPU. Use validation to choose the checkpoint and reserve the test loader for final evaluation.
+Preparation also detects `module_ids.csv` next to `labels.csv`. In module mode each module belongs to one split. The seeded selection targets a 70/15/15 distribution of cells and balances the label and cell-type mix as closely as the available groups allow. Each split must contain all four classes. The split CSVs include `module_id`, and the metadata records the map checksum and module counts. Keep this version separate from the cell-level baseline and freeze its test split before comparing runs. Without a map, `--require-module-split` stops with a clear error.
+
+## Training and inference contract
+
+- Image paths in the generated CSVs are relative to the dataset root. The metadata records the split sizes, class counts and weights for that run. Fetch the images separately under the [ELPV dataset license](https://github.com/zae-bayern/elpv-dataset/blob/93e82ae507c36b3f2c8227eade8b792fcbefcca6/LICENSE).
+- Baseline input is 224 × 224, grayscale replicated to three channels, with bilinear resize and ImageNet normalization. Horizontal/vertical flips and quarter turns are training-only. Use the same `dataset.py` and `img_size` in training, evaluation and deployment.
+- `create_training_setup` uses weights `N_train / (4 × class_count)` from the selected training CSV, including after a split change. The baseline has 1,047 / 207 / 74 / 500 training examples by class ID. To compare balanced sampling, use `balance="weighted_sampler"` for a train-only sampler and unweighted loss. Validation and test retain their original distribution for either method.
+- Select the checkpoint by validation macro-F1. The proposed EL target is macro-F1 above 0.75 on module-held-out test data. Report accuracy, macro-F1, per-class precision and recall, the confusion matrix and class support. Fit calibration on validation predictions if the app displays confidence, and evaluate calibration on held-out predictions.
+- `preprocess_el_image` produces `[1, 3, H, W]` and matches validation/test preprocessing. The API should require an individual EL cell image, reject invalid or unsupported uploads, and warn when a capture setup is outside the validated range. Select any review threshold on validation data and check it on images from separate modules or capture setups.

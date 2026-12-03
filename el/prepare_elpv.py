@@ -1,4 +1,4 @@
-"""Validate the official ELPV data and write reproducible cell-level splits."""
+"""Validate ELPV images and generate reproducible training splits."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -15,9 +15,15 @@ import pandas as pd
 from PIL import Image
 from sklearn.model_selection import train_test_split
 
+if __package__:
+    from .module_split import split_by_module
+else:
+    from module_split import split_by_module
+
 HERE = Path(__file__).resolve().parent
 DATASET_ROOT = HERE.parent / "elpv-dataset" / "src" / "elpv_dataset" / "data"
 OUTPUT_DIR = HERE.parent.parent / "SolarShield_EL_Prepared"
+MODULE_OUTPUT_DIR = OUTPUT_DIR.with_name("SolarShield_EL_Module_Prepared")
 DEFAULT_REVIEW = HERE / "similarity_groups.csv"
 PROBABILITIES = (0, 1 / 3, 2 / 3, 1)
 LABEL_MAP = {
@@ -163,27 +169,42 @@ def apply_similarity_review(splits, review_path):
     }
 
 
-def prepare_dataset(root=DATASET_ROOT, output=OUTPUT_DIR, seed=42, *, similarity_review=None):
-    root, output = Path(root).resolve(), Path(output).resolve()
+def prepare_dataset(root=DATASET_ROOT, output=None, seed=42, *, similarity_review=None,
+                    module_map=None, require_module_split=False):
+    root = Path(root).resolve()
+    if module_map is None and similarity_review is None and (root / "module_ids.csv").is_file():
+        module_map = root / "module_ids.csv"
+    if require_module_split and module_map is None:
+        raise ValueError("Module split requires a verified image_path,module_id CSV. Pass --module-map.")
+    if module_map is not None and similarity_review is not None:
+        raise ValueError("Select one grouping source: module map or similarity review")
+    if output is None:
+        output = MODULE_OUTPUT_DIR if module_map is not None else OUTPUT_DIR
+    output = Path(output).resolve()
     samples, excluded, source = read_samples(root)
 
     def strata(rows):
         return rows["label"].astype(str) + "_" + rows["cell_type"]
 
-    try:
+    if module_map is not None:
+        splits, module_metadata = split_by_module(samples, {row[1] for row in excluded}, Path(module_map), seed)
+        split_details = {"split_strategy": "module_grouped", "module_map": module_metadata}
+    else:
         train, remainder = train_test_split(samples, test_size=0.30, random_state=seed, stratify=strata(samples))
         val, test = train_test_split(remainder, test_size=0.50, random_state=seed, stratify=strata(remainder))
-    except ValueError as error:
-        raise ValueError(f"Cannot split the valid EL samples by class and cell type: {error}") from error
-
-    splits = {"train": train, "val": val, "test": test}
-    review_path = DEFAULT_REVIEW if similarity_review is None else Path(similarity_review)
-    splits, review_metadata = apply_similarity_review(splits, review_path)
+        review_path = DEFAULT_REVIEW if similarity_review is None else Path(similarity_review)
+        splits, review_metadata = apply_similarity_review({"train": train, "val": val, "test": test}, review_path)
+        split_details = {
+            "split_strategy": "cell_level_stratified_then_grouped_by_similarity_review",
+            "similarity_review": review_metadata,
+        }
 
     expected_strata = set(strata(samples))
     for name, split in splits.items():
-        if set(split["label"]) != set(LABEL_MAP) or set(strata(split)) != expected_strata:
-            raise ValueError(f"{name} must contain every class and observed class/cell-type combination")
+        if set(split["label"]) != set(LABEL_MAP):
+            raise ValueError(f"{name} must contain every class")
+        if module_map is None and set(strata(split)) != expected_strata:
+            raise ValueError(f"{name} must contain every observed class/cell-type combination")
 
     train = splits["train"]
     train_counts = train["label"].value_counts().reindex(LABEL_MAP)
@@ -191,10 +212,13 @@ def prepare_dataset(root=DATASET_ROOT, output=OUTPUT_DIR, seed=42, *, similarity
         **source,
         "total_clean_images": len(samples),
         "excluded_rows": len(excluded),
-        "split_strategy": "cell_level_stratified_then_grouped_by_similarity_review",
-        "module_ids_available": False,
+        **split_details,
+        "module_ids_available": module_map is not None,
         "seed": seed,
         "split_sizes": {name: len(split) for name, split in splits.items()},
+        "split_class_counts": {
+            name: dict(sorted(Counter(split["label"]).items())) for name, split in splits.items()
+        },
         "split_class_and_cell_type_counts": {
             name: dict(sorted(Counter(strata(split)).items())) for name, split in splits.items()
         },
@@ -202,7 +226,11 @@ def prepare_dataset(root=DATASET_ROOT, output=OUTPUT_DIR, seed=42, *, similarity
         "recommended_class_weights": [
             round(len(train) / (len(LABEL_MAP) * count), 4) for count in train_counts
         ],
-        "similarity_review": review_metadata,
+        "class_balance": {
+            "training_default": "class_weighted_cross_entropy",
+            "alternative": "train_weighted_sampler_with_unweighted_cross_entropy",
+            "evaluation": "original_class_distribution",
+        },
     }
 
     output.mkdir(parents=True, exist_ok=True)
@@ -233,7 +261,17 @@ def prepare_dataset(root=DATASET_ROOT, output=OUTPUT_DIR, seed=42, *, similarity
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=DATASET_ROOT, help="Directory containing labels.csv")
-    parser.add_argument("--output", type=Path, default=OUTPUT_DIR)
-    parser.add_argument("--similarity-review", type=Path, help="Use this completed pair review to keep suspect pairs together")
+    parser.add_argument("--output", type=Path, help="Override the output folder for the selected split strategy")
+    grouping = parser.add_mutually_exclusive_group()
+    grouping.add_argument("--similarity-review", type=Path, help="Use this pair review for a cell-level split")
+    grouping.add_argument("--module-map", type=Path, help="Verified image_path,module_id mapping")
+    parser.add_argument("--require-module-split", action="store_true", help="Fail if no module map is available")
     args = parser.parse_args()
-    print(json.dumps(prepare_dataset(args.dataset_root, args.output, similarity_review=args.similarity_review), indent=2))
+    try:
+        metadata = prepare_dataset(
+            args.dataset_root, args.output, similarity_review=args.similarity_review,
+            module_map=args.module_map, require_module_split=args.require_module_split,
+        )
+    except (FileNotFoundError, ValueError) as error:
+        parser.error(str(error))
+    print(json.dumps(metadata, indent=2))
