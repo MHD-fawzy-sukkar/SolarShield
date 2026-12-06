@@ -1,0 +1,4 @@
+artifacts/*.pth
+artifacts/*.png
+artifacts/*.csv
+artifacts/report_*.json
