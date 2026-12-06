@@ -1,3 +1,4 @@
-# Keep heavy binary checkpoints local; small JSON/CSV/PNG reports stay shareable if needed
+# Keep heavy binary checkpoints and local API keys out of Git
 artifacts/*.pth
+.env
 __pycache__/
