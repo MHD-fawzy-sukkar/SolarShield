@@ -92,7 +92,7 @@ def _gradcam_target_layer(model, model_name):
     if model_name == "resnet18":
         return [model.layer4[-1]], None
     if model_name == "densenet121":
-        return [model.features.denseblock4], None
+        return [model.features.norm5], None
     if model_name == "efficientnet_b0":
         return [model.features[-1]], None
     if model_name == "convnext_tiny":
@@ -123,8 +123,10 @@ def generate_gradcam_base64(model, model_name, rgb_image, input_tensor, class_id
     cam_cls = GradCAMPlusPlus if model_name == "swin_t" else HiResCAM
     cam_name = "Grad-CAM++" if model_name == "swin_t" else "HiResCAM"
     resized = np.asarray(rgb_image.resize((img_size, img_size)), dtype=np.float32) / 255.0
-    with cam_cls(model=model, target_layers=layers, reshape_transform=reshape_fn) as cam:
-        mask = cam(input_tensor=input_tensor, targets=[ClassifierOutputTarget(int(class_idx))])[0]
+    # Ensure gradients are enabled even if caller wrapped predict() in torch.no_grad()
+    with torch.enable_grad():
+        with cam_cls(model=model, target_layers=layers, reshape_transform=reshape_fn) as cam:
+            mask = cam(input_tensor=input_tensor.clone().detach(), targets=[ClassifierOutputTarget(int(class_idx))])[0]
     overlay = show_cam_on_image(resized, mask, use_rgb=True)
 
     buf = BytesIO()
@@ -289,12 +291,16 @@ class ELPredictor:
         }
 
         if include_gradcam:
-            # Prefer a CNN branch for faithful HiResCAM when using a Top-2 ensemble
-            cam_entry = next((m for m in self.models if m["model_name"] != "swin_t"), self.models[0])
-            x = self.eval_tf(rgb_img).unsqueeze(0).to(self.device)
-            cam_label, cam_b64 = generate_gradcam_base64(
-                cam_entry["model"], cam_entry["model_name"], rgb_img, x, pred_idx, img_size=self.img_size
-            )
+            # Prefer a supported CNN branch for faithful HiResCAM when using a Top-2 ensemble
+            supported = [m for m in self.models if _gradcam_target_layer(m["model"], m["model_name"])[0] is not None]
+            cam_entry = next((m for m in supported if m["model_name"] != "swin_t"), supported[0] if supported else None)
+            if cam_entry is not None:
+                x = self.eval_tf(rgb_img).unsqueeze(0).to(self.device)
+                cam_label, cam_b64 = generate_gradcam_base64(
+                    cam_entry["model"], cam_entry["model_name"], rgb_img, x, pred_idx, img_size=self.img_size
+                )
+            else:
+                cam_label, cam_b64 = None, None
             result["attention_map_label"] = cam_label or "Model Attention Visualization"
             result["attention_map_base64"] = cam_b64
 

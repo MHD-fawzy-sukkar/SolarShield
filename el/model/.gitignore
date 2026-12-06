@@ -1,4 +1,3 @@
+# Keep heavy binary checkpoints local; small JSON/CSV/PNG reports stay shareable if needed
 artifacts/*.pth
-artifacts/*.png
-artifacts/*.csv
-artifacts/report_*.json
+__pycache__/

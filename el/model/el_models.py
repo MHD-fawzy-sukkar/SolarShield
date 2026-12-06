@@ -154,8 +154,9 @@ class WeightedFocalLoss(nn.Module):
             label_smoothing=self.label_smoothing,
             reduction="none",
         )
-        probs = F.softmax(logits, dim=1)
-        pt = probs.gather(1, targets.unsqueeze(1)).squeeze(1).clamp(min=1e-6)
+        # Log-softmax is more numerically stable under fp16 mixed precision
+        log_probs = F.log_softmax(logits, dim=1)
+        pt = log_probs.gather(1, targets.unsqueeze(1)).squeeze(1).exp().clamp(min=1e-6, max=1.0)
         return (((1.0 - pt) ** self.gamma) * ce).mean()
 
 

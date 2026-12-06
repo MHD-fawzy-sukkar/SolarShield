@@ -11,7 +11,8 @@ import sys
 import time
 
 import matplotlib
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -210,8 +211,9 @@ def calibrate_and_export(
     images_root=DEFAULT_IMAGES_ROOT,
     output_dir=DEFAULT_ARTIFACTS_DIR,
     img_size=DEFAULT_IMAGE_SIZE,
-    ensemble_min_gain=0.015,
+    ensemble_min_gain=0.005,
     max_ensemble_mb=200.0,
+    force_top2=False,
 ):
     """Evaluate checkpoints on val.csv, fit Temperature Scaling, pick best single vs. Top-2 ensemble,
     and write frozen weights + el_config.json.
@@ -246,6 +248,7 @@ def calibrate_and_export(
         size_mb = round(ckpt_path.stat().st_size / (1024 * 1024), 2)
 
         candidates.append({
+            "run_tag": ckpt_path.stem.replace("best_", ""),
             "model_name": model_name,
             "checkpoint_path": ckpt_path,
             "use_tta": use_tta,
@@ -263,12 +266,22 @@ def calibrate_and_export(
             "labels": labels.numpy(),
         })
         print(
-            f"[{model_name:14s}] plain_f1={f1_plain:.4f} tta_f1={f1_tta:.4f} (TTA={use_tta}) | "
-            f"T={temp:.3f} ECE: {ece_before:.4f}->{ece_after:.4f} | CPU={cpu_ms}ms ({size_mb}MB)"
+            f"[{ckpt_path.stem:38s}] plain={f1_plain:.4f} tta={f1_tta:.4f} (TTA={use_tta}) | "
+            f"T={temp:.3f} ECE:{ece_before:.4f}->{ece_after:.4f} | CPU={cpu_ms}ms ({size_mb}MB)"
         )
 
     candidates.sort(key=lambda c: c["val_macro_f1"], reverse=True)
-    best_single = candidates[0]
+
+    # Keep all runs for CSV logging, and keep the best checkpoint per architecture for selection
+    all_candidates = candidates
+    seen_arch = set()
+    arch_candidates = []
+    for item in all_candidates:
+        if item["model_name"] not in seen_arch:
+            seen_arch.add(item["model_name"])
+            arch_candidates.append(item)
+
+    best_single = arch_candidates[0]
 
     # Check if a Top-2 diverse ensemble clearly beats the best single model within RAM limits
     selected = [best_single]
@@ -277,7 +290,7 @@ def calibrate_and_export(
     selection_mode = "single_model"
     ensemble_info = None
 
-    diverse_second = next((c for c in candidates[1:] if c["model_name"] != best_single["model_name"]), None)
+    diverse_second = arch_candidates[1] if len(arch_candidates) > 1 else None
     if diverse_second is not None:
         ens_cal = 0.5 * (best_single["cal_probs"] + diverse_second["cal_probs"])
         ens_raw = 0.5 * (best_single["raw_probs"] + diverse_second["raw_probs"])
@@ -292,14 +305,46 @@ def calibrate_and_export(
         }
         print(f"\n[Ensemble Check] {ensemble_info['models']}: Val F1={ens_f1:.4f} (gain={gain:+.4f}, {ens_mb}MB)")
 
-        if gain >= ensemble_min_gain and ens_mb <= max_ensemble_mb:
+        if (force_top2 or gain >= ensemble_min_gain) and ens_mb <= max_ensemble_mb:
             selected = [best_single, diverse_second]
             final_raw_probs = ens_raw
             final_cal_probs = ens_cal
             selection_mode = "top2_soft_voting_ensemble"
 
-    # Save reliability diagram & tune OOD/uncertainty review thresholds
-    save_reliability_diagram(final_raw_probs, final_cal_probs, best_single["labels"], output_dir / "reliability_diagram.png")
+    # Save full candidate table + per-architecture comparison chart + reliability diagram
+    plots_dir = output_dir / "plots"
+    plots_dir.mkdir(parents=True, exist_ok=True)
+    all_df = pd.DataFrame([
+        {k: v for k, v in c.items() if k not in {"raw_probs", "cal_probs", "labels"}}
+        for c in all_candidates
+    ])
+    all_df.to_csv(output_dir / "calibration_candidates.csv", index=False)
+
+    cand_df = pd.DataFrame([
+        {k: v for k, v in c.items() if k not in {"raw_probs", "cal_probs", "labels"}}
+        for c in arch_candidates
+    ])
+
+    # Plain vs TTA vs Ensemble comparison bar chart
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    x = np.arange(len(cand_df))
+    w = 0.35
+    ax.bar(x - w / 2, cand_df["val_f1_plain"], width=w, label="Plain Val Macro F1")
+    ax.bar(x + w / 2, cand_df["val_f1_tta"], width=w, label="4-Way TTA Val Macro F1")
+    if ensemble_info is not None:
+        ax.axhline(ensemble_info["val_macro_f1"], color="purple", linestyle="--",
+                   label=f"Top-2 Avg ({'+'.join(ensemble_info['models'])}) = {ensemble_info['val_macro_f1']:.3f}")
+    ax.axhline(0.75, color="green", linestyle=":", label="Target (0.75)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(cand_df["model_name"], rotation=15, ha="right")
+    ax.set_ylim(0, 1.0); ax.set_ylabel("Validation Macro F1")
+    ax.set_title("EL Validation Comparison: Plain vs. TTA vs. Top-2 Average")
+    ax.grid(axis="y", alpha=0.3); ax.legend()
+    plt.tight_layout()
+    plt.savefig(plots_dir / "calibration_comparison.png", dpi=150)
+    plt.close(fig)
+
+    save_reliability_diagram(final_raw_probs, final_cal_probs, best_single["labels"], plots_dir / "reliability_diagram.png")
     thresholds = tune_review_thresholds(final_cal_probs, best_single["labels"])
 
     # Export clean frozen state_dict weight files + el_config.json
@@ -359,8 +404,9 @@ if __name__ == "__main__":
     parser.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
     parser.add_argument("--images-root", type=Path, default=DEFAULT_IMAGES_ROOT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_ARTIFACTS_DIR)
-    parser.add_argument("--ensemble-min-gain", type=float, default=0.015)
+    parser.add_argument("--ensemble-min-gain", type=float, default=0.005)
     parser.add_argument("--max-ensemble-mb", type=float, default=200.0)
+    parser.add_argument("--force-top2", action="store_true", help="Always export Top-2 soft-voting average if within RAM limit")
     args = parser.parse_args()
 
     calibrate_and_export(
@@ -370,4 +416,5 @@ if __name__ == "__main__":
         output_dir=args.output_dir,
         ensemble_min_gain=args.ensemble_min_gain,
         max_ensemble_mb=args.max_ensemble_mb,
+        force_top2=args.force_top2,
     )

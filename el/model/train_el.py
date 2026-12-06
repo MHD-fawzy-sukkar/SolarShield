@@ -1,6 +1,8 @@
 """Training and validation comparison pipeline for the SolarShield EL model.
 
 Uses train.csv and val.csv only; test.csv stays frozen for final evaluation.
+Automatically saves best checkpoints, JSON reports, CSV tables, and PNG plots
+into el/model/artifacts/.
 """
 
 import argparse
@@ -11,9 +13,13 @@ import random
 import sys
 import time
 
+import matplotlib
+if "ipykernel" not in sys.modules:
+    matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 import torch
 from torch.utils.data import DataLoader, WeightedRandomSampler
 
@@ -43,6 +49,7 @@ DEFAULT_IMAGES_ROOT = PROJECT_ROOT.parent / "elpv-dataset" / "src" / "elpv_datas
 DEFAULT_OUTPUT_DIR = MODEL_DIR / "artifacts"
 # On Windows, num_workers=0 avoids spawn/Jupyter hangs and is fast for ~1,800 small PNGs
 DEFAULT_WORKERS = 0 if os.name == "nt" else 2
+SHORT_CLASS_NAMES = ["0 (No Defect)", "1/3 (Low)", "2/3 (High)", "1 (Defect)"]
 
 
 def set_seed(seed=42):
@@ -113,14 +120,17 @@ def make_dataloaders(
 
 
 def compute_metrics(y_true, y_pred, cell_types=None):
-    """Return Macro F1, Accuracy, per-class scores, confusion matrix, and mono/poly F1."""
+    """Return Macro F1, Accuracy, per-class precision/recall/F1, confusion matrix, and mono/poly F1."""
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
+    labels = [0, 1, 2, 3]
     out = {
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "macro_f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
-        "per_class_f1": [float(x) for x in f1_score(y_true, y_pred, average=None, labels=[0, 1, 2, 3], zero_division=0)],
-        "per_class_recall": [float(x) for x in recall_score(y_true, y_pred, average=None, labels=[0, 1, 2, 3], zero_division=0)],
-        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3]).tolist(),
+        "per_class_precision": [float(x) for x in precision_score(y_true, y_pred, average=None, labels=labels, zero_division=0)],
+        "per_class_recall": [float(x) for x in recall_score(y_true, y_pred, average=None, labels=labels, zero_division=0)],
+        "per_class_f1": [float(x) for x in f1_score(y_true, y_pred, average=None, labels=labels, zero_division=0)],
+        "class_support": [int((y_true == c).sum()) for c in labels],
+        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=labels).tolist(),
     }
     if cell_types is not None:
         cell_types = np.asarray(cell_types)
@@ -129,6 +139,82 @@ def compute_metrics(y_true, y_pred, cell_types=None):
             if mask.any():
                 out[f"{kind}_macro_f1"] = float(f1_score(y_true[mask], y_pred[mask], average="macro", zero_division=0))
     return out
+
+
+def cpu_state_dict(model):
+    """Copy model weights to CPU so checkpoints stay portable across GPU/CPU machines."""
+    return {k: v.detach().cpu() for k, v in model.state_dict().items()}
+
+
+def save_training_curves(history, save_path, title, warmup_epochs, best_epoch):
+    """Save Train vs. Val Loss and Macro F1 curves as a PNG."""
+    epochs = [h["epoch"] for h in history]
+    tr_loss = [h["train_loss"] for h in history]
+    va_loss = [h["val_loss"] for h in history]
+    tr_f1 = [h["train_macro_f1"] for h in history]
+    va_f1 = [h["val_macro_f1"] for h in history]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.2))
+    ax1.plot(epochs, tr_loss, marker="o", markersize=3, label="Train Loss")
+    ax1.plot(epochs, va_loss, marker="o", markersize=3, label="Val Loss")
+    if warmup_epochs > 0:
+        ax1.axvline(warmup_epochs + 0.5, color="gray", linestyle="--", alpha=0.6, label="Unfreeze")
+    ax1.set_title(f"{title} — Loss")
+    ax1.set_xlabel("Epoch"); ax1.set_ylabel("Loss")
+    ax1.grid(alpha=0.3); ax1.legend()
+
+    ax2.plot(epochs, tr_f1, marker="o", markersize=3, label="Train Macro F1")
+    ax2.plot(epochs, va_f1, marker="o", markersize=3, label="Val Macro F1")
+    if warmup_epochs > 0:
+        ax2.axvline(warmup_epochs + 0.5, color="gray", linestyle="--", alpha=0.6, label="Unfreeze")
+    ax2.axhline(0.75, color="green", linestyle=":", alpha=0.7, label="Target (0.75)")
+    if best_epoch in epochs:
+        idx = epochs.index(best_epoch)
+        ax2.scatter([best_epoch], [va_f1[idx]], color="red", s=70, zorder=5, label=f"Best (ep {best_epoch})")
+    ax2.set_title(f"{title} — Macro F1")
+    ax2.set_xlabel("Epoch"); ax2.set_ylabel("Macro F1")
+    ax2.set_ylim(0, 1.0); ax2.grid(alpha=0.3); ax2.legend()
+
+    plt.tight_layout()
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(save_path, dpi=150)
+    plt.close(fig)
+
+
+def save_confusion_matrix(cm, save_path, title="Validation Confusion Matrix"):
+    """Save a 4x4 confusion matrix heatmap PNG."""
+    cm = np.asarray(cm)
+    fig, ax = plt.subplots(figsize=(5.6, 4.6))
+    im = ax.imshow(cm, cmap="Blues")
+    ax.set_xticks(range(NUM_CLASSES)); ax.set_yticks(range(NUM_CLASSES))
+    ax.set_xticklabels(SHORT_CLASS_NAMES, rotation=25, ha="right")
+    ax.set_yticklabels(SHORT_CLASS_NAMES)
+    ax.set_xlabel("Predicted"); ax.set_ylabel("True")
+    ax.set_title(title)
+    for r in range(NUM_CLASSES):
+        for c in range(NUM_CLASSES):
+            color = "white" if cm[r, c] > cm.max() * 0.5 else "black"
+            ax.text(c, r, str(cm[r, c]), ha="center", va="center", color=color, fontweight="bold")
+    plt.colorbar(im, ax=ax, fraction=0.046)
+    plt.tight_layout()
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(save_path, dpi=150)
+    plt.close(fig)
+
+
+def save_comparison_chart(table, x_col, save_path, title="EL Validation Comparison"):
+    """Save a bar chart comparing Overall, Mono, and Poly Macro F1 across runs."""
+    cols = [c for c in ("val_macro_f1", "val_mono_f1", "val_poly_f1") if c in table.columns]
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    table.set_index(x_col)[cols].plot(kind="bar", ax=ax)
+    ax.axhline(0.75, color="green", linestyle="--", alpha=0.8, label="Target (0.75)")
+    ax.set_ylabel("Macro F1"); ax.set_ylim(0, 1.0)
+    ax.set_title(title); ax.grid(axis="y", alpha=0.3)
+    plt.xticks(rotation=0)
+    plt.tight_layout()
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(save_path, dpi=150)
+    plt.close(fig)
 
 
 def train_one_epoch(model, loader, criterion, optimizer, scaler, device):
@@ -193,7 +279,10 @@ def train_model(
     num_workers=DEFAULT_WORKERS,
     seed=42,
 ):
-    """Two-stage fine-tuning: warm up the head, then fine-tune with cosine decay + early stopping."""
+    """Two-stage fine-tuning: warm up the head, then fine-tune with cosine decay + early stopping.
+
+    Saves best checkpoint (.pth), full report (.json), training curves (.png), and confusion matrix (.png).
+    """
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -213,7 +302,8 @@ def train_model(
     scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    plots_dir = output_dir / "plots"
+    plots_dir.mkdir(parents=True, exist_ok=True)
     run_tag = f"{model_name}_{loss_name}_{preset}"
     ckpt_path = output_dir / f"best_{run_tag}.pth"
 
@@ -239,13 +329,16 @@ def train_model(
     for epoch in range(1, warmup_epochs + 1):
         tr_loss, tr_m = train_one_epoch(model, train_loader, criterion, optimizer, scaler, device)
         va_loss, va_m = evaluate_loader(model, val_loader, criterion, device, cell_types=val_types)
-        history.append({"epoch": epoch, "stage": "warmup", "train_loss": tr_loss, "val_loss": va_loss,
-                        "train_macro_f1": tr_m["macro_f1"], "val_macro_f1": va_m["macro_f1"], "val_acc": va_m["accuracy"]})
+        history.append({
+            "epoch": epoch, "stage": "warmup", "lr": optimizer.param_groups[0]["lr"],
+            "train_loss": tr_loss, "val_loss": va_loss,
+            "train_macro_f1": tr_m["macro_f1"], "val_macro_f1": va_m["macro_f1"], "val_acc": va_m["accuracy"],
+        })
         print(f"[Warmup {epoch:02d}/{warmup_epochs}] tr_loss={tr_loss:.4f} va_loss={va_loss:.4f} "
               f"va_f1={va_m['macro_f1']:.4f} va_acc={va_m['accuracy']:.4f}")
         if va_m["macro_f1"] > best_f1:
             best_f1, best_metrics, best_epoch = va_m["macro_f1"], va_m, epoch
-            torch.save({"model_name": model_name, "state_dict": model.state_dict(), "val_metrics": va_m}, ckpt_path)
+            torch.save({"model_name": model_name, "state_dict": cpu_state_dict(model), "val_metrics": va_m}, ckpt_path)
 
     # Stage 2: unfreeze backbone with differential LR + 2-epoch warmup into cosine decay
     set_backbone_trainable(model, model_name, trainable=True)
@@ -263,21 +356,28 @@ def train_model(
         va_loss, va_m = evaluate_loader(model, val_loader, criterion, device, cell_types=val_types)
         scheduler.step()
 
-        history.append({"epoch": epoch, "stage": "finetune", "train_loss": tr_loss, "val_loss": va_loss,
-                        "train_macro_f1": tr_m["macro_f1"], "val_macro_f1": va_m["macro_f1"], "val_acc": va_m["accuracy"]})
+        history.append({
+            "epoch": epoch, "stage": "finetune", "lr": optimizer.param_groups[0]["lr"],
+            "train_loss": tr_loss, "val_loss": va_loss,
+            "train_macro_f1": tr_m["macro_f1"], "val_macro_f1": va_m["macro_f1"], "val_acc": va_m["accuracy"],
+        })
         print(f"[Finetune {step:02d}/{finetune_epochs}] tr_loss={tr_loss:.4f} va_loss={va_loss:.4f} "
               f"va_f1={va_m['macro_f1']:.4f} va_acc={va_m['accuracy']:.4f}")
 
         if va_m["macro_f1"] > best_f1:
             best_f1, best_metrics, best_epoch = va_m["macro_f1"], va_m, epoch
             no_improve = 0
-            torch.save({"model_name": model_name, "state_dict": model.state_dict(), "val_metrics": va_m}, ckpt_path)
+            torch.save({"model_name": model_name, "state_dict": cpu_state_dict(model), "val_metrics": va_m}, ckpt_path)
             print(f"   -> Best saved ({ckpt_path.name}, Val Macro F1={best_f1:.4f})")
         else:
             no_improve += 1
             if no_improve >= patience:
                 print(f"   -> Early stopping after {patience} epochs without Val Macro F1 gain.")
                 break
+
+    # Save training curves & confusion matrix plots automatically
+    save_training_curves(history, plots_dir / f"curves_{run_tag}.png", run_tag, warmup_epochs, best_epoch)
+    save_confusion_matrix(best_metrics["confusion_matrix"], plots_dir / f"cm_{run_tag}.png", f"{run_tag} — Val CM")
 
     size_mb = round(ckpt_path.stat().st_size / (1024 * 1024), 2)
     summary = {
@@ -290,6 +390,7 @@ def train_model(
         "val_accuracy": round(best_metrics["accuracy"], 4),
         "val_mono_f1": round(best_metrics.get("mono_macro_f1", 0.0), 4),
         "val_poly_f1": round(best_metrics.get("poly_macro_f1", 0.0), 4),
+        "val_per_class_precision": [round(x, 4) for x in best_metrics["per_class_precision"]],
         "val_per_class_recall": [round(x, 4) for x in best_metrics["per_class_recall"]],
         "checkpoint_mb": size_mb,
         "train_seconds": round(time.time() - t0, 1),
@@ -298,16 +399,21 @@ def train_model(
 
     report = {"summary": summary, "best_metrics": best_metrics, "history": history}
     (output_dir / f"report_{run_tag}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Finished {run_tag}: Best Val Macro F1={summary['val_macro_f1']} (ep {best_epoch}, {size_mb} MB)\n")
+    print(f"Finished {run_tag}: Best Val Macro F1={summary['val_macro_f1']} (ep {best_epoch}, {size_mb} MB)")
+    print(f"Saved checkpoint + plots in {output_dir}\n")
     return summary
 
 
 def compare_models(model_names, **kwargs):
-    """Train several backbones on the exact same setup and save validation_comparison.csv."""
+    """Train several backbones on the exact same setup and save validation_comparison.csv + chart."""
     rows = [train_model(model_name=name, **kwargs) for name in model_names]
     table = pd.DataFrame(rows).sort_values("val_macro_f1", ascending=False)
     out_dir = Path(kwargs.get("output_dir", DEFAULT_OUTPUT_DIR))
     table.to_csv(out_dir / "validation_comparison.csv", index=False)
+    save_comparison_chart(
+        table, "model_name", out_dir / "plots" / "model_comparison.png",
+        title=f"EL Model Comparison (loss={kwargs.get('loss_name', 'sqrt_ce_smooth')})",
+    )
     print("\n=== Validation Comparison ===")
     print(table[["model_name", "loss_name", "val_macro_f1", "val_accuracy", "val_mono_f1", "val_poly_f1", "checkpoint_mb"]])
     return table
