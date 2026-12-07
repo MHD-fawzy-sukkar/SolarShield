@@ -7,5 +7,6 @@
 **/.ipynb_checkpoints/
 node_modules/
 frontend/dist/
+*.tsbuildinfo
 backend/*.db
 .env
