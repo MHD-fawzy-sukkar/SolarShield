@@ -109,6 +109,8 @@ def compute_ece(probs, labels, n_bins=10):
 
 def fit_temperature(logits, labels):
     """Optimize a single scalar T > 0 on validation logits using L-BFGS."""
+    logits = logits.detach().clone()
+    labels = labels.detach().clone()
     log_temp = torch.zeros(1, requires_grad=True)
     optimizer = torch.optim.LBFGS([log_temp], lr=0.1, max_iter=50)
 

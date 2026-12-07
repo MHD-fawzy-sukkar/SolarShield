@@ -49,8 +49,9 @@ def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dr
         return model
 
     if name == "swin_t":
+        # torchvision's swin_t already sets stochastic_depth_prob=0.2 internally
         w = models.Swin_T_Weights.DEFAULT if pretrained else None
-        model = models.swin_t(weights=w, stochastic_depth_prob=0.2)
+        model = models.swin_t(weights=w)
         model.head = _make_head(model.head.in_features, num_classes, dropout)
         return model
 
