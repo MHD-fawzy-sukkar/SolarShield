@@ -1,5 +1,3 @@
-"""Model backbones and imbalance-aware loss functions for the EL classifier."""
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -7,12 +5,7 @@ import torch.nn.functional as F
 from torchvision import models
 
 NUM_CLASSES = 4
-SUPPORTED_MODELS = (
-    "resnet18",
-    "densenet121",
-    "convnext_tiny",
-    "swin_t",
-)
+SUPPORTED_MODELS = ("resnet18", "densenet121", "convnext_tiny", "swin_t")
 TRANSFORMER_MODELS = {"convnext_tiny", "swin_t"}
 
 
@@ -21,7 +14,6 @@ def _make_head(in_features, num_classes, dropout):
 
 
 def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dropout=0.2):
-    """Build one of our 4 pretrained backbones with a 4-class EL head."""
     if name == "resnet18":
         w = models.ResNet18_Weights.DEFAULT if pretrained else None
         model = models.resnet18(weights=w)
@@ -41,7 +33,6 @@ def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dr
         return model
 
     if name == "swin_t":
-        # torchvision's swin_t already sets stochastic_depth_prob=0.2 internally
         w = models.Swin_T_Weights.DEFAULT if pretrained else None
         model = models.swin_t(weights=w)
         model.head = _make_head(model.head.in_features, num_classes, dropout)
@@ -51,7 +42,6 @@ def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dr
 
 
 def get_head_module(model, name):
-    """Return the final classifier layer for any of the 4 supported backbones."""
     heads = {
         "resnet18": lambda m: m.fc,
         "densenet121": lambda m: m.classifier,
@@ -64,14 +54,12 @@ def get_head_module(model, name):
 
 
 def set_backbone_trainable(model, name, trainable=True):
-    """Freeze or unfreeze the backbone while keeping the 4-class head trainable."""
     head_ids = {id(p) for p in get_head_module(model, name).parameters()}
     for p in model.parameters():
         p.requires_grad = True if trainable else (id(p) in head_ids)
 
 
 def split_param_groups(model, name, backbone_lr, head_lr):
-    """Use a slower learning rate for the pretrained backbone and faster for the head."""
     head_ids = {id(p) for p in get_head_module(model, name).parameters()}
     backbone_params = [p for p in model.parameters() if p.requires_grad and id(p) not in head_ids]
     head_params = [p for p in model.parameters() if p.requires_grad and id(p) in head_ids]
@@ -85,7 +73,6 @@ def split_param_groups(model, name, backbone_lr, head_lr):
 
 
 def compute_class_weights(labels, mode="inverse", num_classes=NUM_CLASSES):
-    """Compute class weights strictly from the training labels."""
     counts = np.bincount(np.asarray(labels, dtype=np.int64), minlength=num_classes).astype(np.float64)
     if np.any(counts == 0):
         raise ValueError(f"Training split is missing a class: counts={counts.tolist()}")
@@ -96,14 +83,12 @@ def compute_class_weights(labels, mode="inverse", num_classes=NUM_CLASSES):
         weights = 1.0 / np.sqrt(counts)
         weights = weights / weights.mean()
     else:
-        raise ValueError(f"Unknown weight mode '{mode}'. Use 'inverse' or 'sqrt'.")
+        raise ValueError(f"Unknown weight mode '{mode}'.")
 
     return torch.tensor(weights, dtype=torch.float32)
 
 
 class WeightedFocalLoss(nn.Module):
-    """Multi-class Focal Loss to focus training on hard, rare defect classes."""
-
     def __init__(self, weight=None, gamma=2.0, label_smoothing=0.0):
         super().__init__()
         self.register_buffer("weight", weight)
@@ -117,14 +102,12 @@ class WeightedFocalLoss(nn.Module):
             label_smoothing=self.label_smoothing,
             reduction="none",
         )
-        # Log-softmax is more numerically stable under fp16 mixed precision
         log_probs = F.log_softmax(logits, dim=1)
         pt = log_probs.gather(1, targets.unsqueeze(1)).squeeze(1).exp().clamp(min=1e-6, max=1.0)
         return (((1.0 - pt) ** self.gamma) * ce).mean()
 
 
 def build_loss(loss_name, train_labels, device):
-    """Create one of our 5 loss setups using training class counts only."""
     if loss_name == "ce":
         return nn.CrossEntropyLoss()
 

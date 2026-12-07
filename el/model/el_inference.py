@@ -1,16 +1,3 @@
-"""Production EL inference & visual-explanation module for SolarShield.
-
-Pipeline per uploaded image:
-  1. Layer-1 image sanity gate (format, blank check, square aspect ratio, grayscale check).
-  2. Exact deterministic preprocessing (+ optional 4-way TTA) & calibrated model/ensemble prediction.
-  3. Layer-2 uncertainty & ensemble-disagreement gate -> review_flag.
-  4. HiResCAM (for CNNs) / Grad-CAM++ (for Swin-Tiny) attention heatmap + automatic
-     extraction & numbered bounding-box highlighting (#1, #2, #3) of top focus regions.
-  5. Multimodal Gemini (gemini-2.5-flash) explanation: sends BOTH the raw grayscale EL cell
-     AND the numbered HiResCAM focus overlay + structured region metrics so Gemini explains
-     the exact visual features inside each highlighted region (with a region-aware offline fallback).
-"""
-
 import base64
 from collections import deque
 from io import BytesIO
@@ -38,11 +25,10 @@ DEFAULT_CONFIG_PATH = MODEL_DIR / "artifacts" / "el_config.json"
 
 
 class InvalidELImageError(ValueError):
-    """Raised when an upload is unreadable, blank, or clearly not a grayscale EL cell."""
+    pass
 
 
 def _load_env_key():
-    """Read GEMINI_API_KEY from environment or a local .env file if present."""
     key = os.getenv("GEMINI_API_KEY")
     if key:
         return key.strip()
@@ -58,7 +44,6 @@ def _load_env_key():
 
 
 def _open_image(image_input):
-    """Accept a PIL Image, file path, or raw image bytes (e.g. from FastAPI UploadFile)."""
     try:
         if isinstance(image_input, Image.Image):
             return image_input.copy()
@@ -82,15 +67,12 @@ def _pil_to_png_bytes(pil_img):
 
 
 def check_image_sanity(image, limits):
-    """Layer 1 OOD guard: check format, non-constant pixels, aspect ratio, and grayscale color."""
     rgb = image.convert("RGB")
     arr = np.asarray(rgb, dtype=np.float32)
 
-    # Reject completely flat/blank images (preserve valid dark defective cells like cell1836.png!)
     if float(arr.max() - arr.min()) < 1.0:
         raise InvalidELImageError("Uploaded image is completely blank/constant.")
 
-    # Reject colorful photos (e.g. rainbow thermal images or regular camera photos)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     color_diff = float(np.mean(np.abs(r - g) + np.abs(g - b) + np.abs(r - b)) / 3.0)
     if color_diff > limits.get("color_diff_reject", 25.0):
@@ -117,7 +99,6 @@ def _normalized_entropy(probs):
 
 
 def _grid_zone_name(cx, cy, size):
-    """Map (cx, cy) pixel coordinates into a clear 3x3 solar-cell location name."""
     third = size / 3.0
     row = "top" if cy < third else ("middle" if cy < 2 * third else "bottom")
     col = "left" if cx < third else ("center" if cx < 2 * third else "right")
@@ -129,17 +110,11 @@ def _grid_zone_name(cx, cy, size):
 
 
 def extract_focus_regions(cam_mask, gray_resized, max_regions=3, min_area_px=25):
-    """Find the top connected high-attention regions in a [H, W] CAM mask (pure NumPy).
-
-    Returns structured region dictionaries with location name, bounding box,
-    peak/mean attention, area percentage, and brightness relative to the whole cell.
-    """
     mask = np.asarray(cam_mask, dtype=np.float32)
     gray = np.asarray(gray_resized, dtype=np.float32)
     h, w = mask.shape
     cell_mean_gray = float(gray.mean()) + 1e-6
 
-    # Threshold at the top 15% of activations (with a floor of 0.55 so flat maps don't over-trigger)
     thr = max(0.55, float(np.percentile(mask, 85)))
     binary = mask >= thr
     visited = np.zeros_like(binary, dtype=bool)
@@ -196,10 +171,6 @@ def extract_focus_regions(cam_mask, gray_resized, max_regions=3, min_area_px=25)
 
 
 def render_focused_visuals(rgb_image, cam_overlay_rgb, regions, cam_name, is_defect, img_size=224):
-    """Draw numbered focus boxes (#1, #2...) on the CAM overlay and build a side-by-side panel.
-
-    Returns (annotated_overlay_pil, comparison_panel_pil).
-    """
     orig_resized = rgb_image.resize((img_size, img_size), Image.Resampling.BILINEAR)
     annotated = Image.fromarray(cam_overlay_rgb).copy()
     draw = ImageDraw.Draw(annotated)
@@ -213,7 +184,6 @@ def render_focused_visuals(rgb_image, cam_overlay_rgb, regions, cam_name, is_def
         draw.rectangle([x1, tag_y, x1 + 20, tag_y + 12], fill=box_color)
         draw.text((x1 + 2, tag_y + 1), tag, fill=(0, 0, 0))
 
-    # Build a clean 2-panel side-by-side image: [Original EL Cell | CAM + Focus Boxes]
     header_h = 24
     gap = 8
     panel_w = img_size * 2 + gap
@@ -240,7 +210,6 @@ def _gradcam_target_layer(model, model_name):
 
 
 def compute_attention_visuals(model, model_name, rgb_image, input_tensor, class_idx, img_size=224):
-    """Compute HiResCAM (CNNs) / Grad-CAM++ (Swin-Tiny), extract focus regions, and render PNGs."""
     try:
         from pytorch_grad_cam import GradCAMPlusPlus, HiResCAM
         from pytorch_grad_cam.utils.image import show_cam_on_image
@@ -283,7 +252,6 @@ def compute_attention_visuals(model, model_name, rgb_image, input_tensor, class_
 
 
 def _fallback_inspection_note(prediction):
-    """Region-aware offline fallback if GEMINI_API_KEY is not configured or network is down."""
     cls = prediction["predicted_class"]
     pred_id = prediction["predicted_class_id"]
     conf_pct = round(prediction["confidence"] * 100.0, 1)
@@ -340,13 +308,7 @@ def _fallback_inspection_note(prediction):
 
 
 def generate_inspection_note(prediction, orig_png_bytes=None, panel_png_bytes=None, api_key=None):
-    """Multimodal Gemini explanation focusing on the exact HiResCAM / Grad-CAM++ regions.
-
-    Sends BOTH the raw grayscale EL cell image AND the side-by-side numbered focus panel
-    alongside the structured prediction & region JSON so Gemini can see what physical EL
-    pattern lies inside each highlighted box (#1, #2, #3).
-    """
-    resolved_key = (api_key or _load_env_key())
+    resolved_key = api_key or _load_env_key()
     if not resolved_key:
         return _fallback_inspection_note(prediction)
 
@@ -433,8 +395,6 @@ def generate_inspection_note(prediction, orig_png_bytes=None, panel_png_bytes=No
 
 
 class ELPredictor:
-    """Loads frozen EL checkpoint(s) once on CPU and serves calibrated predictions + visual explanations."""
-
     def __init__(self, config_path=DEFAULT_CONFIG_PATH, device="cpu"):
         self.config_path = Path(config_path).resolve()
         self.artifacts_dir = self.config_path.parent
@@ -473,11 +433,6 @@ class ELPredictor:
         return probs
 
     def predict(self, image_input, *, include_gradcam=False, include_ai_note=False, gemini_api_key=None):
-        """Run full EL screening pipeline and return the standardized JSON dictionary.
-
-        When include_ai_note=True, attention focus regions are automatically computed so
-        Gemini receives both the original cell image and the numbered HiResCAM/Grad-CAM++ boxes.
-        """
         raw_img = _open_image(image_input)
         rgb_img, review_reasons = check_image_sanity(raw_img, self.limits)
 
@@ -493,7 +448,6 @@ class ELPredictor:
         confidence = float(final_probs[pred_idx])
         entropy = _normalized_entropy(final_probs)
 
-        # Layer 2 OOD / uncertainty gate
         if confidence < self.thresholds.get("conf_threshold", 0.60):
             review_reasons.append("low_calibrated_confidence")
         if entropy > self.thresholds.get("entropy_threshold", 0.70):
@@ -541,7 +495,7 @@ class ELPredictor:
                 result["attention_map_base64"] = cam_bundle["attention_map_base64"]
                 result["comparison_panel_base64"] = cam_bundle["comparison_panel_base64"]
         elif include_gradcam:
-            result["attention_map_label"] = "Model Attention Visualization (install grad-cam to enable)"
+            result["attention_map_label"] = "Model Attention Visualization"
             result["focus_regions"] = []
             result["attention_map_base64"] = None
             result["comparison_panel_base64"] = None
@@ -573,7 +527,6 @@ def predict_el(
     include_ai_note=False,
     gemini_api_key=None,
 ):
-    """Load the frozen EL model once and return a calibrated prediction dictionary."""
     global _PREDICTOR
     if _PREDICTOR is None or Path(config_path).resolve() != _PREDICTOR.config_path:
         _PREDICTOR = ELPredictor(config_path=config_path, device="cpu")
@@ -586,7 +539,6 @@ def predict_el(
 
 
 def predict_el_dummy(image_input=None):
-    """Mock response matching the exact production JSON schema for early frontend/backend integration."""
     if image_input is not None:
         _open_image(image_input)
     return {

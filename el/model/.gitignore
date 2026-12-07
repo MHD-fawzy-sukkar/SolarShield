@@ -1,4 +1,3 @@
-# Keep heavy binary checkpoints and local API keys out of Git
 artifacts/*.pth
 .env
 __pycache__/

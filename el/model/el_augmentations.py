@@ -1,5 +1,3 @@
-"""Data augmentation and TTA transforms for the SolarShield EL model."""
-
 from os import PathLike
 
 from PIL import Image
@@ -14,8 +12,6 @@ DEFAULT_IMAGE_SIZE = 224
 
 
 class RandomQuarterTurn:
-    """Randomly rotate a square cell image by 0, 90, 180, or 270 degrees."""
-
     def __call__(self, image):
         choices = (
             None,
@@ -28,12 +24,6 @@ class RandomQuarterTurn:
 
 
 class ReflectAffine:
-    """Small rotation/shift/scale using reflection padding instead of black fill.
-
-    Plain fill=0 creates black triangles in the corners, which look like dark
-    dead-corner defects in EL images.
-    """
-
     def __init__(self, degrees=7, translate=(0.03, 0.03), scale=(0.96, 1.04), p=0.5):
         self.p = p
         self.affine = transforms.RandomAffine(
@@ -53,8 +43,6 @@ class ReflectAffine:
 
 
 class MildExposureJitter:
-    """Light brightness, contrast, and gamma jitter to handle camera differences."""
-
     def __init__(self, brightness=0.10, contrast=0.10, gamma=(0.92, 1.08), p=0.5):
         self.brightness = brightness
         self.contrast = contrast
@@ -73,8 +61,6 @@ class MildExposureJitter:
 
 
 class GrayscaleNoise:
-    """Add light Gaussian sensor noise equally across all 3 channels."""
-
     def __init__(self, std_range=(0.005, 0.02), p=0.4):
         self.std_range = std_range
         self.p = p
@@ -83,13 +69,11 @@ class GrayscaleNoise:
         if torch.rand(()).item() >= self.p:
             return tensor
         std = torch.empty(()).uniform_(self.std_range[0], self.std_range[1]).item()
-        # Same 1-channel noise across RGB so the image stays grayscale
         noise = torch.randn((1, tensor.shape[1], tensor.shape[2]), dtype=tensor.dtype) * std
         return (tensor + noise).clamp(0.0, 1.0)
 
 
 def get_el_eval_transform(img_size=DEFAULT_IMAGE_SIZE):
-    """Deterministic preprocessing for val, test, and FastAPI inference."""
     return transforms.Compose([
         transforms.Resize((img_size, img_size), interpolation=InterpolationMode.BILINEAR, antialias=True),
         transforms.ToTensor(),
@@ -98,13 +82,6 @@ def get_el_eval_transform(img_size=DEFAULT_IMAGE_SIZE):
 
 
 def get_el_train_transform(preset="solar_standard", img_size=DEFAULT_IMAGE_SIZE):
-    """Training transforms for EL solar cells.
-
-    Presets:
-        basic          - flips and 90-degree turns only (baseline)
-        solar_standard - recommended everyday training recipe
-        solar_strong   - a bit heavier for bigger models like ConvNeXt or Swin
-    """
     resize = transforms.Resize((img_size, img_size), interpolation=InterpolationMode.BILINEAR, antialias=True)
     normalize = transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD)
 
@@ -154,7 +131,6 @@ def get_el_transforms(img_size=DEFAULT_IMAGE_SIZE, preset="solar_standard"):
 
 
 def get_tta_tensors(image_input, img_size=DEFAULT_IMAGE_SIZE):
-    """Return 4 test-time views [4, 3, H, W]: original, hflip, vflip, rot90."""
     if isinstance(image_input, Image.Image):
         img = image_input.convert("RGB")
     elif isinstance(image_input, (str, PathLike)):

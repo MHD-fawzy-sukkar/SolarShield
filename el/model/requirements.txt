@@ -1,31 +1,12 @@
-# SolarShield EL Model Pipeline Requirements (Training + Calibration + Inference)
-#
-# Recommended setup for NVIDIA RTX 50-series GPU (e.g. RTX 5070 Ti):
-#   python -m pip install torch==2.14.1+cu130 torchvision==0.29.1+cu130 --index-url https://download.pytorch.org/whl/cu130
-#   python -m pip install -r el/model/requirements.txt
-#
-# Recommended setup for CPU-only / FastAPI Deployment (Obada & Lana):
-#   python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-#   python -m pip install -r el/model/requirements.txt
-
-# Deep learning & model backbones (ResNet18, DenseNet121, ConvNeXt-Tiny, Swin-Tiny)
 torch>=2.6.0
 torchvision>=0.21.0
-
-# Data loading, metrics & plotting
 numpy>=2.0.0
 pandas>=2.2.0
 Pillow>=10.0.0
 scikit-learn>=1.5.0
 matplotlib>=3.9.0
-
-# Visual explainability (HiResCAM & Grad-CAM++)
 grad-cam>=1.5.4
-
-# Multimodal Gemini structured inspection notes
 google-genai>=1.0.0
 pydantic>=2.7.0
-
-# Jupyter notebook execution (live training plots)
 ipykernel>=6.29.0
 jupyterlab>=4.2.0

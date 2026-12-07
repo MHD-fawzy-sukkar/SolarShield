@@ -1,9 +1,3 @@
-"""Validation-only model selection, TTA check, Temperature Scaling, and config export.
-
-Runs on val.csv ONLY (never touches test.csv). Outputs frozen weights + el_config.json
-ready for el_inference.py and FastAPI deployment.
-"""
-
 import argparse
 import json
 from pathlib import Path
@@ -46,7 +40,6 @@ CLASS_NAMES = [
 
 
 def load_checkpoint(ckpt_path, device):
-    """Load a saved training checkpoint into its matching backbone in eval mode."""
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model_name = ckpt["model_name"]
     model = build_el_model(model_name, num_classes=NUM_CLASSES, pretrained=False)
@@ -57,7 +50,6 @@ def load_checkpoint(ckpt_path, device):
 
 @torch.inference_mode()
 def collect_val_logits(model, val_df, images_root, device, use_tta=False, img_size=DEFAULT_IMAGE_SIZE):
-    """Collect raw validation logits (plain or 4-way TTA) without gradients."""
     images_root = Path(images_root)
     eval_tf = get_el_eval_transform(img_size)
     logits_list = []
@@ -80,7 +72,6 @@ def collect_val_logits(model, val_df, images_root, device, use_tta=False, img_si
 
 @torch.inference_mode()
 def measure_cpu_ms(model, img_size=DEFAULT_IMAGE_SIZE, runs=15):
-    """Measure average single-image CPU inference latency in milliseconds."""
     cpu_model = model.to("cpu").eval()
     dummy = torch.randn(1, 3, img_size, img_size)
     for _ in range(3):
@@ -92,7 +83,6 @@ def measure_cpu_ms(model, img_size=DEFAULT_IMAGE_SIZE, runs=15):
 
 
 def compute_ece(probs, labels, n_bins=10):
-    """Expected Calibration Error (lower is better; 0.0 is perfectly calibrated)."""
     probs = np.asarray(probs)
     labels = np.asarray(labels)
     confs = probs.max(axis=1)
@@ -108,7 +98,6 @@ def compute_ece(probs, labels, n_bins=10):
 
 
 def fit_temperature(logits, labels):
-    """Optimize a single scalar T > 0 on validation logits using L-BFGS."""
     logits = logits.detach().clone()
     labels = labels.detach().clone()
     log_temp = torch.zeros(1, requires_grad=True)
@@ -132,7 +121,6 @@ def fit_temperature(logits, labels):
 
 
 def save_reliability_diagram(probs_before, probs_after, labels, save_path, n_bins=10):
-    """Save a before-vs-after Reliability Diagram PNG for your report."""
     labels = np.asarray(labels)
     bins = np.linspace(0.0, 1.0, n_bins + 1)
     centers = 0.5 * (bins[:-1] + bins[1:])
@@ -154,8 +142,7 @@ def save_reliability_diagram(probs_before, probs_after, labels, save_path, n_bin
         ax.bar(centers, accs, width=0.085, alpha=0.75, edgecolor="black", label="Observed accuracy")
         ax.plot([0, 1], [0, 1], "r--", label="Perfect calibration")
         ax.set_title(f"{title}\nECE = {ece:.4f}")
-        ax.set_xlabel("Confidence")
-        ax.set_ylabel("Accuracy")
+        ax.set_xlabel("Confidence"); ax.set_ylabel("Accuracy")
         ax.set_xlim(0, 1); ax.set_ylim(0, 1)
         ax.grid(alpha=0.3); ax.legend(loc="upper left")
 
@@ -165,17 +152,11 @@ def save_reliability_diagram(probs_before, probs_after, labels, save_path, n_bin
 
 
 def normalized_entropy(probs):
-    """Normalized Shannon entropy in [0, 1] (0 = certain, 1 = uniform guess)."""
     probs = np.clip(np.asarray(probs), 1e-12, 1.0)
     return -np.sum(probs * np.log(probs), axis=1) / np.log(probs.shape[1])
 
 
 def tune_review_thresholds(probs, labels):
-    """Choose confidence & entropy thresholds on val.csv for review_flag.
-
-    Looks for thresholds that catch mistakes well while keeping the flagged share
-    practical (ideally 10% - 25% of clean validation cells).
-    """
     probs = np.asarray(probs)
     labels = np.asarray(labels)
     confs = probs.max(axis=1)
@@ -191,7 +172,6 @@ def tune_review_thresholds(probs, labels):
                 continue
             accepted_acc = float(correct[~flagged].mean()) if (~flagged).any() else 0.0
             flagged_err_rate = float((~correct[flagged]).mean()) if flagged.any() else 0.0
-            # Reward high accuracy on accepted cases and high error-catch rate on flagged ones
             score = accepted_acc + 0.5 * flagged_err_rate
             if score > best["score"]:
                 best = {
@@ -217,9 +197,6 @@ def calibrate_and_export(
     max_ensemble_mb=200.0,
     force_top2=False,
 ):
-    """Evaluate checkpoints on val.csv, fit Temperature Scaling, pick best single vs. Top-2 ensemble,
-    and write frozen weights + el_config.json.
-    """
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     output_dir = Path(output_dir)
     val_df = pd.read_csv(Path(splits_dir) / "val.csv")
@@ -227,14 +204,13 @@ def calibrate_and_export(
     if not checkpoint_paths:
         checkpoint_paths = sorted(output_dir.glob("best_*.pth"))
     if not checkpoint_paths:
-        raise FileNotFoundError(f"No best_*.pth checkpoints found in {output_dir}. Run train_el.py first.")
+        raise FileNotFoundError(f"No best_*.pth checkpoints found in {output_dir}.")
 
     candidates = []
     for ckpt_path in checkpoint_paths:
         ckpt_path = Path(ckpt_path)
         model_name, model = load_checkpoint(ckpt_path, device)
 
-        # Compare plain vs 4-way TTA on validation
         logits_plain, labels = collect_val_logits(model, val_df, images_root, device, use_tta=False, img_size=img_size)
         logits_tta, _ = collect_val_logits(model, val_df, images_root, device, use_tta=True, img_size=img_size)
 
@@ -274,7 +250,6 @@ def calibrate_and_export(
 
     candidates.sort(key=lambda c: c["val_macro_f1"], reverse=True)
 
-    # Keep all runs for CSV logging, and keep the best checkpoint per architecture for selection
     all_candidates = candidates
     seen_arch = set()
     arch_candidates = []
@@ -284,8 +259,6 @@ def calibrate_and_export(
             arch_candidates.append(item)
 
     best_single = arch_candidates[0]
-
-    # Check if a Top-2 diverse ensemble clearly beats the best single model within RAM limits
     selected = [best_single]
     final_raw_probs = best_single["raw_probs"]
     final_cal_probs = best_single["cal_probs"]
@@ -313,7 +286,6 @@ def calibrate_and_export(
             final_cal_probs = ens_cal
             selection_mode = "top2_soft_voting_ensemble"
 
-    # Save full candidate table + per-architecture comparison chart + reliability diagram
     plots_dir = output_dir / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
     all_df = pd.DataFrame([
@@ -327,7 +299,6 @@ def calibrate_and_export(
         for c in arch_candidates
     ])
 
-    # Plain vs TTA vs Ensemble comparison bar chart
     fig, ax = plt.subplots(figsize=(9, 4.4))
     x = np.arange(len(cand_df))
     w = 0.35
@@ -349,7 +320,6 @@ def calibrate_and_export(
     save_reliability_diagram(final_raw_probs, final_cal_probs, best_single["labels"], plots_dir / "reliability_diagram.png")
     thresholds = tune_review_thresholds(final_cal_probs, best_single["labels"])
 
-    # Export clean frozen state_dict weight files + el_config.json
     model_entries = []
     for idx, item in enumerate(selected, 1):
         frozen_name = "el_model.pth" if len(selected) == 1 else f"el_model_{idx}_{item['model_name']}.pth"
@@ -401,14 +371,14 @@ def calibrate_and_export(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Calibrate and export the winning SolarShield EL model.")
-    parser.add_argument("--checkpoints", nargs="*", type=Path, help="Specific best_*.pth files (defaults to all in artifacts/)")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--checkpoints", nargs="*", type=Path)
     parser.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
     parser.add_argument("--images-root", type=Path, default=DEFAULT_IMAGES_ROOT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_ARTIFACTS_DIR)
     parser.add_argument("--ensemble-min-gain", type=float, default=0.005)
     parser.add_argument("--max-ensemble-mb", type=float, default=200.0)
-    parser.add_argument("--force-top2", action="store_true", help="Always export Top-2 soft-voting average if within RAM limit")
+    parser.add_argument("--force-top2", action="store_true")
     args = parser.parse_args()
 
     calibrate_and_export(

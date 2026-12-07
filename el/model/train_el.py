@@ -1,10 +1,3 @@
-"""Training and validation comparison pipeline for the SolarShield EL model.
-
-Uses train.csv and val.csv only; test.csv stays frozen for final evaluation.
-Automatically saves best checkpoints, JSON reports, CSV tables, and PNG plots
-into el/model/artifacts/.
-"""
-
 import argparse
 import json
 import os
@@ -47,13 +40,11 @@ BASELINE_SPLITS_DIR = PROJECT_ROOT.parent / "SolarShield_EL_Prepared"
 DEFAULT_SPLITS_DIR = MODULE_SPLITS_DIR if MODULE_SPLITS_DIR.is_dir() else BASELINE_SPLITS_DIR
 DEFAULT_IMAGES_ROOT = PROJECT_ROOT.parent / "elpv-dataset" / "src" / "elpv_dataset" / "data"
 DEFAULT_OUTPUT_DIR = MODEL_DIR / "artifacts"
-# On Windows, num_workers=0 avoids spawn/Jupyter hangs and is fast for ~1,800 small PNGs
 DEFAULT_WORKERS = 0 if os.name == "nt" else 2
 SHORT_CLASS_NAMES = ["0 (No Defect)", "1/3 (Low)", "2/3 (High)", "1 (Defect)"]
 
 
 def set_seed(seed=42):
-    """Keep runs repeatable across Python, NumPy, and PyTorch."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -62,7 +53,6 @@ def set_seed(seed=42):
 
 
 def verify_splits(splits_dir):
-    """Make sure no image or solar module leaks across train, val, and test."""
     splits_dir = Path(splits_dir)
     dfs = {name: pd.read_csv(splits_dir / f"{name}.csv") for name in ("train", "val", "test")}
 
@@ -94,7 +84,6 @@ def make_dataloaders(
     num_workers=DEFAULT_WORKERS,
     seed=42,
 ):
-    """Build train and validation DataLoaders with our EL augmentations."""
     splits_dir = Path(splits_dir)
     train_tf, eval_tf = get_el_transforms(img_size=img_size, preset=preset)
     train_ds = ELPVDataset(splits_dir / "train.csv", images_root, transform=train_tf)
@@ -120,7 +109,6 @@ def make_dataloaders(
 
 
 def compute_metrics(y_true, y_pred, cell_types=None):
-    """Return Macro F1, Accuracy, per-class precision/recall/F1, confusion matrix, and mono/poly F1."""
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
     labels = [0, 1, 2, 3]
     out = {
@@ -142,12 +130,10 @@ def compute_metrics(y_true, y_pred, cell_types=None):
 
 
 def cpu_state_dict(model):
-    """Copy model weights to CPU so checkpoints stay portable across GPU/CPU machines."""
     return {k: v.detach().cpu() for k, v in model.state_dict().items()}
 
 
 def save_training_curves(history, save_path, title, warmup_epochs, best_epoch):
-    """Save Train vs. Val Loss and Macro F1 curves as a PNG."""
     epochs = [h["epoch"] for h in history]
     tr_loss = [h["train_loss"] for h in history]
     va_loss = [h["val_loss"] for h in history]
@@ -182,7 +168,6 @@ def save_training_curves(history, save_path, title, warmup_epochs, best_epoch):
 
 
 def save_confusion_matrix(cm, save_path, title="Validation Confusion Matrix"):
-    """Save a 4x4 confusion matrix heatmap PNG."""
     cm = np.asarray(cm)
     fig, ax = plt.subplots(figsize=(5.6, 4.6))
     im = ax.imshow(cm, cmap="Blues")
@@ -203,7 +188,6 @@ def save_confusion_matrix(cm, save_path, title="Validation Confusion Matrix"):
 
 
 def save_comparison_chart(table, x_col, save_path, title="EL Validation Comparison"):
-    """Save a bar chart comparing Overall, Mono, and Poly Macro F1 across runs."""
     cols = [c for c in ("val_macro_f1", "val_mono_f1", "val_poly_f1") if c in table.columns]
     fig, ax = plt.subplots(figsize=(9, 4.4))
     table.set_index(x_col)[cols].plot(kind="bar", ax=ax)
@@ -218,7 +202,6 @@ def save_comparison_chart(table, x_col, save_path, title="EL Validation Comparis
 
 
 def train_one_epoch(model, loader, criterion, optimizer, scaler, device):
-    """Run one training epoch with mixed precision (GPU) and gradient clipping."""
     model.train()
     use_amp = device.type == "cuda"
     loss_sum, y_true, y_pred = 0.0, [], []
@@ -247,7 +230,6 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device):
 
 @torch.inference_mode()
 def evaluate_loader(model, loader, criterion, device, cell_types=None):
-    """Run one validation epoch without gradients."""
     model.eval()
     loss_sum, y_true, y_pred = 0.0, [], []
 
@@ -279,15 +261,11 @@ def train_model(
     num_workers=DEFAULT_WORKERS,
     seed=42,
 ):
-    """Two-stage fine-tuning: warm up the head, then fine-tune with cosine decay + early stopping.
-
-    Saves best checkpoint (.pth), full report (.json), training curves (.png), and confusion matrix (.png).
-    """
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     if use_weighted_sampler and loss_name != "ce":
-        print("[WARNING] Using WeightedRandomSampler + weighted loss together can over-predict rare classes.")
+        print("[WARNING] WeightedRandomSampler + weighted loss together can over-predict rare classes.")
 
     train_df, val_df = verify_splits(splits_dir)
     val_types = val_df["cell_type"].to_numpy() if "cell_type" in val_df.columns else None
@@ -307,7 +285,6 @@ def train_model(
     run_tag = f"{model_name}_{loss_name}_{preset}"
     ckpt_path = output_dir / f"best_{run_tag}.pth"
 
-    # Transformers and ConvNeXt need a smaller learning rate and stronger weight decay
     is_transformer = model_name in TRANSFORMER_MODELS
     backbone_lr = 3e-5 if is_transformer else 1e-4
     head_lr = 3e-4 if is_transformer else 5e-4
@@ -320,7 +297,6 @@ def train_model(
 
     print(f"\n=== Training {model_name} | loss={loss_name} | aug={preset} | device={device} ===")
 
-    # Stage 1: train only the new 4-class head
     set_backbone_trainable(model, model_name, trainable=False)
     optimizer = torch.optim.AdamW(
         split_param_groups(model, model_name, backbone_lr=0.0, head_lr=1e-3),
@@ -340,7 +316,6 @@ def train_model(
             best_f1, best_metrics, best_epoch = va_m["macro_f1"], va_m, epoch
             torch.save({"model_name": model_name, "state_dict": cpu_state_dict(model), "val_metrics": va_m}, ckpt_path)
 
-    # Stage 2: unfreeze backbone with differential LR + 2-epoch warmup into cosine decay
     set_backbone_trainable(model, model_name, trainable=True)
     optimizer = torch.optim.AdamW(
         split_param_groups(model, model_name, backbone_lr=backbone_lr, head_lr=head_lr),
@@ -375,7 +350,6 @@ def train_model(
                 print(f"   -> Early stopping after {patience} epochs without Val Macro F1 gain.")
                 break
 
-    # Save training curves & confusion matrix plots automatically
     save_training_curves(history, plots_dir / f"curves_{run_tag}.png", run_tag, warmup_epochs, best_epoch)
     save_confusion_matrix(best_metrics["confusion_matrix"], plots_dir / f"cm_{run_tag}.png", f"{run_tag} — Val CM")
 
@@ -399,13 +373,11 @@ def train_model(
 
     report = {"summary": summary, "best_metrics": best_metrics, "history": history}
     (output_dir / f"report_{run_tag}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Finished {run_tag}: Best Val Macro F1={summary['val_macro_f1']} (ep {best_epoch}, {size_mb} MB)")
-    print(f"Saved checkpoint + plots in {output_dir}\n")
+    print(f"Finished {run_tag}: Best Val Macro F1={summary['val_macro_f1']} (ep {best_epoch}, {size_mb} MB)\n")
     return summary
 
 
 def compare_models(model_names, **kwargs):
-    """Train several backbones on the exact same setup and save validation_comparison.csv + chart."""
     rows = [train_model(model_name=name, **kwargs) for name in model_names]
     table = pd.DataFrame(rows).sort_values("val_macro_f1", ascending=False)
     out_dir = Path(kwargs.get("output_dir", DEFAULT_OUTPUT_DIR))
@@ -420,7 +392,7 @@ def compare_models(model_names, **kwargs):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train and compare SolarShield EL models.")
+    parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=["resnet18"], choices=SUPPORTED_MODELS)
     parser.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
     parser.add_argument("--images-root", type=Path, default=DEFAULT_IMAGES_ROOT)
