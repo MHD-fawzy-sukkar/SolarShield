@@ -232,8 +232,6 @@ def _gradcam_target_layer(model, model_name):
         return [model.layer4[-1]], None
     if model_name == "densenet121":
         return [model.features.norm5], None
-    if model_name == "efficientnet_b0":
-        return [model.features[-1]], None
     if model_name == "convnext_tiny":
         return [model.features[-1][-1]], None
     if model_name == "swin_t":

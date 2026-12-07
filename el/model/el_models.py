@@ -10,12 +10,10 @@ NUM_CLASSES = 4
 SUPPORTED_MODELS = (
     "resnet18",
     "densenet121",
-    "efficientnet_b0",
     "convnext_tiny",
     "swin_t",
-    "dinov2_vits14",
 )
-TRANSFORMER_MODELS = {"convnext_tiny", "swin_t", "dinov2_vits14"}
+TRANSFORMER_MODELS = {"convnext_tiny", "swin_t"}
 
 
 def _make_head(in_features, num_classes, dropout):
@@ -23,7 +21,7 @@ def _make_head(in_features, num_classes, dropout):
 
 
 def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dropout=0.2):
-    """Build a pretrained CNN or Vision Transformer with a 4-class EL head."""
+    """Build one of our 4 pretrained backbones with a 4-class EL head."""
     if name == "resnet18":
         w = models.ResNet18_Weights.DEFAULT if pretrained else None
         model = models.resnet18(weights=w)
@@ -34,12 +32,6 @@ def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dr
         w = models.DenseNet121_Weights.DEFAULT if pretrained else None
         model = models.densenet121(weights=w)
         model.classifier = _make_head(model.classifier.in_features, num_classes, dropout)
-        return model
-
-    if name == "efficientnet_b0":
-        w = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
-        model = models.efficientnet_b0(weights=w)
-        model.classifier = _make_head(model.classifier[1].in_features, num_classes, dropout)
         return model
 
     if name == "convnext_tiny":
@@ -55,32 +47,16 @@ def build_el_model(name="resnet18", num_classes=NUM_CLASSES, pretrained=True, dr
         model.head = _make_head(model.head.in_features, num_classes, dropout)
         return model
 
-    if name == "dinov2_vits14":
-        try:
-            import timm
-        except ImportError as err:
-            raise ImportError("Install timm (`pip install timm`) to use dinov2_vits14.") from err
-        return timm.create_model(
-            "vit_small_patch14_dinov2.lvd142m",
-            pretrained=pretrained,
-            num_classes=num_classes,
-            drop_rate=dropout,
-            drop_path_rate=0.2,
-            dynamic_img_size=True,
-        )
-
     raise ValueError(f"Unsupported model '{name}'. Choose from: {', '.join(SUPPORTED_MODELS)}")
 
 
 def get_head_module(model, name):
-    """Return the final classifier layer for any supported backbone."""
+    """Return the final classifier layer for any of the 4 supported backbones."""
     heads = {
         "resnet18": lambda m: m.fc,
         "densenet121": lambda m: m.classifier,
-        "efficientnet_b0": lambda m: m.classifier,
         "convnext_tiny": lambda m: m.classifier[2],
         "swin_t": lambda m: m.head,
-        "dinov2_vits14": lambda m: m.head,
     }
     if name not in heads:
         raise ValueError(f"Unknown model name: {name}")
@@ -88,24 +64,10 @@ def get_head_module(model, name):
 
 
 def set_backbone_trainable(model, name, trainable=True):
-    """Freeze or unfreeze the backbone while keeping the head trainable.
-
-    DINOv2 only unfreezes its last 3 transformer blocks to avoid overfitting on ~1,800 cells.
-    """
+    """Freeze or unfreeze the backbone while keeping the 4-class head trainable."""
     head_ids = {id(p) for p in get_head_module(model, name).parameters()}
     for p in model.parameters():
-        p.requires_grad = id(p) in head_ids
-
-    if not trainable:
-        return
-
-    if name == "dinov2_vits14":
-        for p in list(model.blocks[-3:].parameters()) + list(model.norm.parameters()):
-            p.requires_grad = True
-        return
-
-    for p in model.parameters():
-        p.requires_grad = True
+        p.requires_grad = True if trainable else (id(p) in head_ids)
 
 
 def split_param_groups(model, name, backbone_lr, head_lr):
