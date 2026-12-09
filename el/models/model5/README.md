@@ -75,6 +75,12 @@ Single-cell **Electroluminescence (EL)** inspection pipeline for **SolarShield**
 | :---: | :---: |
 | ![CV Comparison](artifacts/plots/cv_comparison.png) | ![OOF Reliability Diagram](artifacts/plots/cv_oof_reliability_diagram.png) |
 
+### Research Benchmark Context
+
+- **Harder Module-Level Evaluation:** Prior ELPV benchmarks evaluated on random cell splits (`10` simple brightness/border stats identify a module with `69.8%` accuracy), whereas `model5` generalizes cleanly across unseen panels (`-0.0226` CV overfit gap).
+- **Vs. Deitsch et al. (2019) & Khosa et al. (2023):** On Deitsch et al.'s `< 0.5 vs >= 0.5` binary task (`88.42%` acc), our earlier Model 2 ensemble reached **`90.44%` acc** on unseen modules; on 3-class operational framing (`0`, `Suspected`, `1`), `model5` achieves **`0.7709–0.7804` Val Macro F1** (`81.62–82.11%` acc) and **`0.7091` 37-module 5-fold CV**, sitting right next to Khosa et al.'s leaky 4-class split (`83.5%` acc, `~0.739` Macro F1). (Sumaydah et al., 2026's reported `98.35%` F1 is excluded due to internal metric contradictions.)
+- **Full Citations & Breakdown:** See [Section 5 — Literature Comparison](../docs/EL_MODELS_DOCUMENTATION.md#5-literature-comparison--benchmark-context) and [References](../docs/EL_MODELS_DOCUMENTATION.md#7-references).
+
 ---
 
 ## Folder Layout

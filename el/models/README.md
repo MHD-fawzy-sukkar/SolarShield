@@ -48,6 +48,20 @@ el/models/
 
 ---
 
+## Benchmark Comparison vs. Literature
+
+Unlike prior ELPV studies that split randomly at the cell level (allowing cells from the same PV module into both train and test), our **44-module split** holds out completely unseen panels (`30` train / `7` val / `7` test modules).
+
+| Reference | Task | Split Protocol | Their Result | SolarShield Comparable Result |
+| :--- | :--- | :--- | :--- | :--- |
+| **Deitsch et al. (2019)** *(ELPV Benchmark)* | Binary (`< 0.5` vs `>= 0.5`) | Random cell split (`75/25`) | `88.42%` acc (VGG-19 CNN) | **Model 2 ensemble (same binary mapping):** **`90.44%` acc** (`0.8783` Macro F1) on unseen modules |
+| **Khosa et al. (2023)** *(Fault-Level Grading)* | 4-class (`0, 1/3, 2/3, 1`) | Random cell split (`70/15/15`) | `83.5%` acc (`~0.739` Macro F1) | **Model 4 (4-class):** `0.6031` Macro F1 (`75.49%` acc); **Model 5 (3-class framing):** **`0.7709–0.7804` Val Macro F1** (`0.7091` 5-fold CV) |
+| **Sumaydah et al. (2026)** *(VGG19-COA)* | Binary (`Not Defected` vs `Defected`) | Random cell split, ratio unstated | `98.35%` F1 (`98.34%` acc) | Excluded from valid baselines due to internal metric contradictions |
+
+See **[Section 5 — Literature Comparison](docs/EL_MODELS_DOCUMENTATION.md#5-literature-comparison--benchmark-context)** and **[References](docs/EL_MODELS_DOCUMENTATION.md#7-references)** for exact confusion-matrix breakdowns, dataset citations, and DOIs.
+
+---
+
 ## Production Quick Start (`el/models/model5`)
 
 ```python

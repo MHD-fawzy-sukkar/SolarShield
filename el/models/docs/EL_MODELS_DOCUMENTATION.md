@@ -2,14 +2,16 @@
 
 > **[EL Models Overview](../README.md)** · **[Model 5 — Final Selected Pipeline](../model5/README.md)** · **[Dataset Preparation Protocol](../../README.md)**
 
-This document is the full technical handoff for the **SolarShield Electroluminescence (EL)** single-cell defect classifier. It covers why standard 4-class training overfit on ELPV, what changed across every experiment folder (`el/models/models/model`–`el/models/models/model5`), all verified validation and cross-validation metrics, why **`el/models/models/model5/`** was chosen, and how to integrate it.
+This document is the full technical handoff for the **SolarShield Electroluminescence (EL)** single-cell defect classifier. It covers why standard 4-class training overfit on ELPV, what changed across every experiment folder (`el/models/model`–`el/models/model5`), all verified validation and cross-validation metrics, why **`el/models/model5/`** was chosen, how our results compare against published ELPV benchmarks, and how to integrate it.
 
 ## Table of Contents
 1. [1. Project Target & 44-Module Split Protocol](#1-project-target--44-module-split-protocol)
 2. [2. Dataset Forensics — Why 4-Class Models Overfit](#2-dataset-forensics--why-4-class-models-overfit)
 3. [3. Trial-by-Trial Breakdown (Models 1–5)](#3-trial-by-trial-breakdown-models-15)
 4. [4. Master Comparison & Why We Chose Model 5](#4-master-comparison--why-we-chose-model-5)
-5. [5. Team Handoff & Integration Contract](#5-team-handoff--integration-contract)
+5. [5. Literature Comparison & Benchmark Context](#5-literature-comparison--benchmark-context)
+6. [6. Team Handoff & Integration Contract](#6-team-handoff--integration-contract)
+7. [7. References](#7-references)
 
 ---
 
@@ -187,7 +189,30 @@ Detailed folder guide & inference docs: [`el/models/model5/README.md`](../model5
 
 ---
 
-## 5. Team Handoff & Integration Contract
+## 5. Literature Comparison & Benchmark Context
+
+### Why Splits Are Not Directly Equivalent
+Prior ELPV studies evaluate using **random cell-level splits** (cells from the same physical PV module appear in both training and test sets). As shown in [Section 2](#2-dataset-forensics--why-4-class-models-overfit), 10 global brightness and border statistics alone identify the source module with `69.8%` accuracy, so random cell splits leak module-specific exposure and vignette cues and inflate scores. Our **44-module split** holds out entire unseen panels (`7` validation modules, `7` test modules), measuring real deployment generalization.
+
+| Study / System | Task | Split Protocol | Reported Result | SolarShield Comparable Result |
+| :--- | :--- | :--- | :--- | :--- |
+| **Deitsch et al. (2019)** `[1]` | Binary (`< 0.5` vs `>= 0.5`) | Random cell split (`75/25`) | `88.42%` acc (VGG-19 CNN), `82.44%` (SVM) | **Model 2 ensemble (same `< 0.5` binary mapping):** **`90.44%` acc**, `0.8783` Macro F1 on unseen modules |
+| **Khosa et al. (2023)** `[2]` | 4-class (`0, 1/3, 2/3, 1`) & binary (`0.5` thresh) | Random cell split (`70/15/15`) | `83.5%` 4-class acc (`~0.739` Macro F1, Class `2/3` F1 `0.522`); `89.3%` binary (`0.5` thresh) | **Model 4 (4-class):** `0.6031` Macro F1 (`75.49%` acc) on unseen modules; **Model 2 ens:** `79.17%` 4-class acc; **Model 5 (3-class):** **`0.7709` / `0.7804` Val Macro F1** (`81.62–82.11%` acc), **`0.7091` 5-fold CV F1** |
+| **Sumaydah et al. (2026)** `[3]` | Binary (`Not Defected` vs `Defected`) | No module split; train/test ratio omitted | `98.34%` acc, `98.35%` F1, `94.03%` AUC | Not a valid benchmark (internal mathematical inconsistencies detailed below) |
+
+### Key Takeaways Against Each Paper
+1. **Deitsch et al. (2019) `[1]` (Original ELPV Benchmark):** On the exact same `< 0.5` vs `>= 0.5` binary boundary, our Model 2 ensemble surpasses VGG-19 by **`+2.0` percentage points** (`90.44%` vs `88.42%` accuracy) despite being evaluated on unseen modules instead of random cell splits.
+2. **Khosa et al. (2023) `[2]` (4-Class Fault-Level Grading):** Their custom CNN achieved `83.5%` 4-class accuracy (`~0.739` Macro F1 computed from their Table 10(c) confusion matrix, with Class `2/3` precision `40.0%` and F1 `0.522`) under random cell-level splits. On unseen modules, our 4-class `model4` reached `0.6031` Macro F1 (`75.49%` acc) because only `81` training and `15` validation cells exist in `2/3`. Moving to the operational 3-class formulation (`0`, `Suspected`, `1`) in **`model5`** lifts held-out Macro F1 to **`0.7709–0.7804`** (`81.62–82.11%` acc)—note this is a 3-class framing choice rather than a direct 4-class comparison. On a stricter healthy (`0`) vs any-defect (`> 0`) binary collapse, `model5` (`dinov3_vit_small`) reaches `84.1%` accuracy (`0.836` Macro F1).
+3. **Sumaydah et al. (2026) `[3]` (Audit Note):** The reported `98.35%` F1-score should not be used as an engineering baseline because its published figures contain internal contradictions:
+   - Reported `F1 = 98.35%` is lower than both `Precision = 98.68%` and `Recall = 98.71%`, which is mathematically impossible since $F_1 = \frac{2PR}{P+R}$ must lie between $P$ and $R$.
+   - Reported `Accuracy = 98.34%` is lower than both `Sensitivity = 98.71%` and `Specificity = 98.69%`, which is also mathematically impossible.
+   - Reported `AUC = 94.03%` falls below the theoretical lower bound $\frac{\text{Sensitivity} + \text{Specificity}}{2} = 98.70\%$ (similarly, `MobileNetV2` lists `96.86%` sensitivity and `96.54%` specificity alongside `70.49%` AUC).
+   - No confusion matrix is provided, and Table 1 contradicts the main text by placing `0.33` under `Defected` in the table while classifying `0.33` as `Non-Defective` in text.
+4. **Generalization Caveat:** None of the three papers report cross-validation across unseen panels. All SolarShield metrics above reflect held-out validation (`7` modules) and 37-module 5-fold CV (**`0.7091` Macro F1**, mean overfit gap `-0.0226`); single-split validation scores lean slightly optimistic from model selection until the final one-shot evaluation on `test.csv`.
+
+---
+
+## 6. Team Handoff & Integration Contract
 
 ### For Frozen Test-Set Evaluation (`test.csv`)
 - Evaluate strictly with `el/models/model5/el_inference.py` or apply `el_models.map_elpv_labels_array` to `test.csv` labels (`0 -> 0`, `1|2 -> 1`, `3 -> 2`).
@@ -203,3 +228,12 @@ Detailed folder guide & inference docs: [`el/models/model5/README.md`](../model5
   - When `review_flag` is `True`, highlight `review_reasons` (auto-triggered on `Suspected Defect`, confidence `< 0.60`, entropy `> 0.80`, or ensemble model disagreement).
   - Display `comparison_panel_base64` (`HiResCAM`/`Grad-CAM++` focus boxes beside original cell) and `ai_inspection_note` strictly as **preliminary screening guidance + model-attention visualization**, never as physical crack length or wattage loss.
 - **Model Weights Included:** The 4 exported FP16 production weights (`el/models/model5/artifacts/el_model_cv*.pth`, `188.0 MB` total, each `< 53 MB`) and the 5-fold CV OOF arrays (`oof_*.npy`) are committed directly alongside `el/models/model5/artifacts/el_config.json`, so teammates can run `predict_el()` immediately after pulling the branch (only intermediate `best_*.pth` training checkpoints are ignored).
+
+---
+
+## 7. References
+
+1. S. Deitsch, V. Christlein, S. Berger, C. Buerhop-Lutz, A. Maier, F. Gallwitz, and C. Riess, "Automatic classification of defective photovoltaic module cells in electroluminescence images," *Solar Energy*, vol. 185, pp. 455–468, 2019. DOI: [10.1016/j.solener.2019.02.067](https://doi.org/10.1016/j.solener.2019.02.067)
+2. I. Khosa, A. Rahman, K. Ali, J. Akhtar, A. Armghan, J. Arshad, and M. D. Amentie, "Fault-Level Grading of Photovoltaic Cells Employing Lightweight Deep Learning Models," *Computational Intelligence and Neuroscience*, vol. 2023, Article ID 2663150, 16 pages, 2023. DOI: [10.1155/2023/2663150](https://doi.org/10.1155/2023/2663150)
+3. A. M. A. Sumaydah, S. A. Avcı, and J. Rahebi, "Detection of Faults in Solar Panels with CNN-VGG19 Based on Coati Optimization Algorithm," *International Journal of Computational Intelligence Systems*, vol. 19, Article 60, 2026. DOI: [10.1007/s44196-025-01136-4](https://doi.org/10.1007/s44196-025-01136-4)
+4. C. J. Brabec, C. Camus, J. Hauch, et al., "A benchmark for visual identification of defective solar cells in electroluminescence imagery," *35th European Photovoltaic Solar Energy Conference and Exhibition (EU PVSEC)*, pp. 1287–1289, 2018.
