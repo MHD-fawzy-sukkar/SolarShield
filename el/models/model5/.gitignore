@@ -1,7 +1,6 @@
 artifacts/*.pth
 artifacts/**/*.pth
-artifacts/*.npy
-artifacts/**/*.npy
+!artifacts/el_model*.pth
 .env
 __pycache__/
 .ipynb_checkpoints/

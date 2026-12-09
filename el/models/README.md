@@ -65,4 +65,4 @@ except InvalidELImageError as exc:
     print("Rejected invalid upload:", exc)
 ```
 
-> **Note:** Binary `.pth` checkpoints inside `el/models/*/artifacts/` are excluded by `.gitignore` to keep the repository compact. Place the exported `el_model*.pth` weight files alongside `el_config.json` in `el/models/model5/artifacts/`, or generate them directly with `el/models/model5/train_el.py` and `el/models/model5/calibrate_and_select.py`.
+> **Note:** The active exported production weights (`el/models/model5/artifacts/el_model*.pth`, `188.0 MB` FP16 total) and 5-fold OOF prediction arrays (`oof_*.npy`) are tracked directly in Git so `predict_el()` runs out of the box after `git pull`. Intermediate `best_*.pth` training checkpoints remain excluded by `.gitignore` to keep the repository compact.

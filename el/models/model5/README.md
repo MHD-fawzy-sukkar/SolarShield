@@ -101,7 +101,7 @@ el/models/model5/
     └── el_model*.pth
 ```
 
-Full cross-version documentation lives in [el/models/docs/EL_MODELS_DOCUMENTATION.md](../docs/EL_MODELS_DOCUMENTATION.md). Binary `.pth` and `.npy` files inside `artifacts/` are excluded by `.gitignore`.
+Full cross-version documentation lives in [el/models/docs/EL_MODELS_DOCUMENTATION.md](../docs/EL_MODELS_DOCUMENTATION.md). The active exported production weights (`artifacts/el_model*.pth`, `188.0 MB` FP16) and CV OOF arrays (`artifacts/cv_*/oof_*.npy`) are tracked in Git for immediate inference, while intermediate `best_*.pth` training checkpoints are excluded by `.gitignore`.
 
 ---
 
