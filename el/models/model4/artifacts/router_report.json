@@ -1,0 +1,19 @@
+{
+  "model_name": "mobilenet_v3_small",
+  "img_size": 224,
+  "input_mode": "el_norm_3ch",
+  "best_epoch": 8,
+  "val_accuracy": 1.0,
+  "per_module_accuracy": {
+    "M07_mono": 1.0,
+    "M14_poly": 1.0,
+    "M19_mono": 1.0,
+    "M26_mono": 1.0,
+    "M30_poly": 1.0,
+    "M41_mono": 1.0,
+    "M44_poly": 1.0
+  },
+  "checkpoint_mb": 5.92,
+  "train_seconds": 99.4,
+  "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model4\\artifacts\\best_router_mobilenet_v3_small.pth"
+}

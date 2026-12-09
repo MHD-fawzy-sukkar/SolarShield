@@ -1,0 +1,5 @@
+model_name,oof_macro_f1,oof_suspected_f1,oof_accuracy,oof_mono_f1,oof_poly_f1,mean_overfit_gap,nested_best_rule,nested_oof_f1
+blend(3_archs),0.6869,0.4432,0.7517,0.6413,0.7197,0.0684,class_multipliers,0.6982
+swin_t,0.6961,0.4645,0.7508,0.6552,0.7254,0.1021,argmax,0.6961
+dinov3_vit_small,0.6884,0.4201,0.7566,0.6745,0.6977,-0.0226,argmax,0.6884
+densenet121,0.642,0.4097,0.7148,0.6015,0.6715,0.1256,argmax,0.642

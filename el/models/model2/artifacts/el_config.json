@@ -1,0 +1,76 @@
+{
+  "modality": "el",
+  "pipeline_version": "v2",
+  "selection_mode": "single_model",
+  "models": [
+    {
+      "model_name": "swin_t",
+      "weights_file": "el_model.pth",
+      "img_size": 224,
+      "input_mode": "el_3ch",
+      "dropout": 0.4,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false,
+      "cpu_ms": 31.0
+    }
+  ],
+  "img_size": 224,
+  "input_mode": "el_3ch",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "0 (No Defect)",
+    "1/3 (Low Defect Probability)",
+    "2/3 (High Defect Probability)",
+    "1 (Confirmed Defect)"
+  ],
+  "review_thresholds": {
+    "conf_threshold": 0.5,
+    "entropy_threshold": 0.8,
+    "flag_on_ensemble_disagreement": true
+  },
+  "image_sanity_limits": {
+    "min_aspect_ratio": 0.7,
+    "max_aspect_ratio": 1.4,
+    "color_diff_warn": 10.0,
+    "color_diff_reject": 25.0
+  },
+  "validation_summary": {
+    "final_val_macro_f1": 0.6198,
+    "final_val_accuracy": 0.7647,
+    "ece_before": 0.0498,
+    "ece_after": 0.0498,
+    "threshold_stats": {
+      "conf_threshold": 0.5,
+      "entropy_threshold": 0.8,
+      "val_flag_rate": 0.0956,
+      "val_accepted_accuracy": 0.813,
+      "val_flagged_error_rate": 0.6923
+    },
+    "ensemble_check": {
+      "models": [
+        "swin_t",
+        "densenet121"
+      ],
+      "val_macro_f1": 0.6181,
+      "gain_over_single": -0.0017,
+      "total_mb": 132.41
+    }
+  }
+}

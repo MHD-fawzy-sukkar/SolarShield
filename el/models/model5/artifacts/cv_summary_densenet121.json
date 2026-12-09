@@ -1,0 +1,456 @@
+{
+  "num_classes": 3,
+  "model_name": "densenet121",
+  "n_splits": 5,
+  "dev_cells": 2223,
+  "dev_modules": 37,
+  "mean_fold_macro_f1": 0.6411,
+  "std_fold_macro_f1": 0.0603,
+  "mean_overfit_gap": 0.1256,
+  "oof_argmax_metrics": {
+    "accuracy": 0.7147998200629779,
+    "macro_f1": 0.6420193053533847,
+    "per_class_precision": [
+      0.7643549589858315,
+      0.4440789473684211,
+      0.7422145328719724
+    ],
+    "per_class_recall": [
+      0.803921568627451,
+      0.38028169014084506,
+      0.7234401349072512
+    ],
+    "per_class_f1": [
+      0.7836391437308868,
+      0.40971168437025796,
+      0.7327070879590094
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1025,
+        133,
+        117
+      ],
+      [
+        188,
+        135,
+        32
+      ],
+      [
+        128,
+        36,
+        429
+      ]
+    ],
+    "mono_macro_f1": 0.6014955667208649,
+    "poly_macro_f1": 0.6715155599724879,
+    "per_module_accuracy": {
+      "M01_mono": 0.9167,
+      "M02_poly": 0.7,
+      "M03_poly": 0.5667,
+      "M04_poly": 0.4833,
+      "M05_poly": 0.7,
+      "M06_poly": 0.75,
+      "M07_mono": 0.9833,
+      "M09_mono": 0.7833,
+      "M10_poly": 0.7,
+      "M11_poly": 0.7667,
+      "M12_poly": 0.6167,
+      "M14_poly": 0.5667,
+      "M15_poly": 0.8167,
+      "M16_mono": 0.6167,
+      "M17_mono": 0.7,
+      "M18_mono": 0.5,
+      "M19_mono": 0.65,
+      "M20_mono": 0.7,
+      "M21_mono": 0.8889,
+      "M22_mono": 0.7167,
+      "M23_mono": 0.7833,
+      "M24_mono": 0.2,
+      "M26_mono": 0.95,
+      "M29_poly": 0.9,
+      "M30_poly": 0.85,
+      "M31_poly": 0.7167,
+      "M32_poly": 0.8696,
+      "M33_poly": 0.7167,
+      "M35_poly": 0.7833,
+      "M36_poly": 0.7833,
+      "M37_mono": 0.0278,
+      "M38_poly": 0.9833,
+      "M40_poly": 0.8333,
+      "M41_mono": 0.6667,
+      "M42_poly": 0.9333,
+      "M43_poly": 0.8,
+      "M44_poly": 0.65
+    }
+  },
+  "nested_rule_check": {
+    "rule": "argmax",
+    "params": null,
+    "argmax_f1": 0.642,
+    "nested_mult_f1": 0.638,
+    "nested_cut_f1": 0.6214,
+    "nested_oof_f1": 0.642
+  },
+  "oof_class_multipliers": [
+    1.0,
+    1.0,
+    0.9
+  ],
+  "oof_multiplier_metrics": {
+    "accuracy": 0.7143499775078722,
+    "macro_f1": 0.6426806894793463,
+    "per_class_precision": [
+      0.7620459599703484,
+      0.44660194174757284,
+      0.7469026548672566
+    ],
+    "per_class_recall": [
+      0.8062745098039216,
+      0.38873239436619716,
+      0.7116357504215851
+    ],
+    "per_class_f1": [
+      0.7835365853658537,
+      0.41566265060240964,
+      0.7288428324697754
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1028,
+        133,
+        114
+      ],
+      [
+        188,
+        138,
+        29
+      ],
+      [
+        133,
+        38,
+        422
+      ]
+    ],
+    "mono_macro_f1": 0.6025374423515987,
+    "poly_macro_f1": 0.6719524476558064,
+    "per_module_accuracy": {
+      "M01_mono": 0.9167,
+      "M02_poly": 0.7,
+      "M03_poly": 0.5667,
+      "M04_poly": 0.4833,
+      "M05_poly": 0.6667,
+      "M06_poly": 0.7333,
+      "M07_mono": 0.9833,
+      "M09_mono": 0.7833,
+      "M10_poly": 0.7,
+      "M11_poly": 0.7667,
+      "M12_poly": 0.65,
+      "M14_poly": 0.55,
+      "M15_poly": 0.8167,
+      "M16_mono": 0.6167,
+      "M17_mono": 0.7,
+      "M18_mono": 0.4833,
+      "M19_mono": 0.6667,
+      "M20_mono": 0.7,
+      "M21_mono": 0.8889,
+      "M22_mono": 0.7167,
+      "M23_mono": 0.7833,
+      "M24_mono": 0.2,
+      "M26_mono": 0.95,
+      "M29_poly": 0.9,
+      "M30_poly": 0.85,
+      "M31_poly": 0.7333,
+      "M32_poly": 0.8696,
+      "M33_poly": 0.7167,
+      "M35_poly": 0.7833,
+      "M36_poly": 0.7833,
+      "M37_mono": 0.0278,
+      "M38_poly": 0.9833,
+      "M40_poly": 0.8333,
+      "M41_mono": 0.6667,
+      "M42_poly": 0.9333,
+      "M43_poly": 0.8,
+      "M44_poly": 0.65
+    }
+  },
+  "oof_ordinal_cutpoints": [
+    0.23,
+    0.59
+  ],
+  "oof_cutpoint_metrics": {
+    "accuracy": 0.6662168241115609,
+    "macro_f1": 0.6271602218885123,
+    "per_class_precision": [
+      0.8143939393939394,
+      0.3283333333333333,
+      0.7477954144620811
+    ],
+    "per_class_recall": [
+      0.6745098039215687,
+      0.5549295774647888,
+      0.715008431703204
+    ],
+    "per_class_f1": [
+      0.7378807378807379,
+      0.41256544502617803,
+      0.7310344827586207
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        860,
+        305,
+        110
+      ],
+      [
+        125,
+        197,
+        33
+      ],
+      [
+        71,
+        98,
+        424
+      ]
+    ],
+    "mono_macro_f1": 0.6077470593568916,
+    "poly_macro_f1": 0.6427013309022553,
+    "per_module_accuracy": {
+      "M01_mono": 0.8833,
+      "M02_poly": 0.3167,
+      "M03_poly": 0.4833,
+      "M04_poly": 0.55,
+      "M05_poly": 0.6333,
+      "M06_poly": 0.6167,
+      "M07_mono": 0.9333,
+      "M09_mono": 0.7833,
+      "M10_poly": 0.45,
+      "M11_poly": 0.6333,
+      "M12_poly": 0.5833,
+      "M14_poly": 0.4667,
+      "M15_poly": 0.8167,
+      "M16_mono": 0.6,
+      "M17_mono": 0.3167,
+      "M18_mono": 0.4667,
+      "M19_mono": 0.75,
+      "M20_mono": 0.7,
+      "M21_mono": 0.8148,
+      "M22_mono": 0.5833,
+      "M23_mono": 0.7833,
+      "M24_mono": 0.5167,
+      "M26_mono": 0.9333,
+      "M29_poly": 0.85,
+      "M30_poly": 0.8333,
+      "M31_poly": 0.6167,
+      "M32_poly": 0.8841,
+      "M33_poly": 0.7167,
+      "M35_poly": 0.7667,
+      "M36_poly": 0.7833,
+      "M37_mono": 0.0278,
+      "M38_poly": 0.9833,
+      "M40_poly": 0.8333,
+      "M41_mono": 0.6458,
+      "M42_poly": 0.9167,
+      "M43_poly": 0.55,
+      "M44_poly": 0.7333
+    }
+  },
+  "oof_logits_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\oof_logits_densenet121.npy",
+  "oof_probs_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\oof_probs_densenet121.npy",
+  "fold_checkpoints": [
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold1_densenet121.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold2_densenet121.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold3_densenet121.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold4_densenet121.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold5_densenet121.pth"
+  ],
+  "folds": [
+    {
+      "run_tag": "cv_fold1_densenet121",
+      "model_name": "densenet121",
+      "img_size": 300,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 31,
+      "train_macro_f1_at_best": 0.8209,
+      "val_macro_f1": 0.6556,
+      "overfit_gap": 0.1653,
+      "val_suspected_f1": 0.3364,
+      "val_accuracy": 0.7728,
+      "val_mono_f1": 0.6504,
+      "val_poly_f1": 0.651,
+      "val_per_class_f1": [
+        0.8471,
+        0.3364,
+        0.7833
+      ],
+      "val_module_accuracy": {
+        "M01_mono": 0.9167,
+        "M02_poly": 0.7,
+        "M04_poly": 0.4833,
+        "M19_mono": 0.65,
+        "M21_mono": 0.8889,
+        "M32_poly": 0.8696,
+        "M38_poly": 0.9833,
+        "M41_mono": 0.6667
+      },
+      "checkpoint_mb": 27.11,
+      "avg_epoch_seconds": 10.55,
+      "train_seconds": 486.8,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold1_densenet121.pth"
+    },
+    {
+      "run_tag": "cv_fold2_densenet121",
+      "model_name": "densenet121",
+      "img_size": 300,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 52,
+      "train_macro_f1_at_best": 0.8799,
+      "val_macro_f1": 0.6695,
+      "overfit_gap": 0.2104,
+      "val_suspected_f1": 0.4464,
+      "val_accuracy": 0.7646,
+      "val_mono_f1": 0.5841,
+      "val_poly_f1": 0.6684,
+      "val_per_class_f1": [
+        0.8393,
+        0.4464,
+        0.7227
+      ],
+      "val_module_accuracy": {
+        "M03_poly": 0.5667,
+        "M06_poly": 0.75,
+        "M15_poly": 0.8167,
+        "M17_mono": 0.7,
+        "M20_mono": 0.7,
+        "M26_mono": 0.95,
+        "M30_poly": 0.85,
+        "M35_poly": 0.7833
+      },
+      "checkpoint_mb": 27.11,
+      "avg_epoch_seconds": 10.84,
+      "train_seconds": 728.3,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold2_densenet121.pth"
+    },
+    {
+      "run_tag": "cv_fold3_densenet121",
+      "model_name": "densenet121",
+      "img_size": 300,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 16,
+      "train_macro_f1_at_best": 0.6956,
+      "val_macro_f1": 0.5718,
+      "overfit_gap": 0.1238,
+      "val_suspected_f1": 0.303,
+      "val_accuracy": 0.6333,
+      "val_mono_f1": 0.4656,
+      "val_poly_f1": 0.5963,
+      "val_per_class_f1": [
+        0.7222,
+        0.303,
+        0.6901
+      ],
+      "val_module_accuracy": {
+        "M05_poly": 0.7,
+        "M10_poly": 0.7,
+        "M14_poly": 0.5667,
+        "M16_mono": 0.6167,
+        "M22_mono": 0.7167,
+        "M24_mono": 0.2,
+        "M42_poly": 0.9333
+      },
+      "checkpoint_mb": 27.11,
+      "avg_epoch_seconds": 11.06,
+      "train_seconds": 343.9,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold3_densenet121.pth"
+    },
+    {
+      "run_tag": "cv_fold4_densenet121",
+      "model_name": "densenet121",
+      "img_size": 300,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 12,
+      "train_macro_f1_at_best": 0.6401,
+      "val_macro_f1": 0.5768,
+      "overfit_gap": 0.0633,
+      "val_suspected_f1": 0.4539,
+      "val_accuracy": 0.6065,
+      "val_mono_f1": 0.1815,
+      "val_poly_f1": 0.6854,
+      "val_per_class_f1": [
+        0.6098,
+        0.4539,
+        0.6667
+      ],
+      "val_module_accuracy": {
+        "M09_mono": 0.7833,
+        "M11_poly": 0.7667,
+        "M12_poly": 0.6167,
+        "M31_poly": 0.7167,
+        "M37_mono": 0.0278,
+        "M43_poly": 0.8,
+        "M44_poly": 0.65
+      },
+      "checkpoint_mb": 27.11,
+      "avg_epoch_seconds": 13.74,
+      "train_seconds": 372.0,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold4_densenet121.pth"
+    },
+    {
+      "run_tag": "cv_fold5_densenet121",
+      "model_name": "densenet121",
+      "img_size": 300,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 25,
+      "train_macro_f1_at_best": 0.7973,
+      "val_macro_f1": 0.7319,
+      "overfit_gap": 0.0654,
+      "val_suspected_f1": 0.5224,
+      "val_accuracy": 0.7857,
+      "val_mono_f1": 0.7338,
+      "val_poly_f1": 0.7261,
+      "val_per_class_f1": [
+        0.8346,
+        0.5224,
+        0.8387
+      ],
+      "val_module_accuracy": {
+        "M07_mono": 0.9833,
+        "M18_mono": 0.5,
+        "M23_mono": 0.7833,
+        "M29_poly": 0.9,
+        "M33_poly": 0.7167,
+        "M36_poly": 0.7833,
+        "M40_poly": 0.8333
+      },
+      "checkpoint_mb": 27.11,
+      "avg_epoch_seconds": 20.64,
+      "train_seconds": 827.2,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_densenet121\\best_cv_fold5_densenet121.pth"
+    }
+  ]
+}
