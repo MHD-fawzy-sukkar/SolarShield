@@ -184,3 +184,57 @@ def get_hirescam_target_layer(model: nn.Module, model_name: str) -> nn.Module:
     if name == "compact_cnn":
         return model.features[-1]
     raise ValueError(f"No HiResCAM target layer defined for '{model_name}'")
+
+
+def _get_head_module(model: nn.Module, model_name: str) -> nn.Module:
+    name = model_name.lower()
+    if name in ("resnet18", "resnet34"):
+        return model.fc
+    return model.classifier
+
+
+def set_backbone_trainable(model: nn.Module, model_name: str, trainable: bool) -> None:
+    """Freeze or unfreeze backbone parameters while keeping the classifier head trainable."""
+    head = _get_head_module(model, model_name)
+    head_ids = {id(p) for p in head.parameters()}
+    for p in model.parameters():
+        if id(p) not in head_ids:
+            p.requires_grad = trainable
+        else:
+            p.requires_grad = True
+
+
+def build_optimizer_param_groups(
+    model: nn.Module,
+    model_name: str,
+    backbone_lr: float,
+    head_lr: float,
+    weight_decay: float,
+) -> list[dict]:
+    """Create AdamW param groups with differential LR and zero weight decay on bias/norm params."""
+    head = _get_head_module(model, model_name)
+    head_ids = {id(p) for p in head.parameters()}
+
+    groups: dict[tuple[str, str], list[nn.Parameter]] = {
+        ("backbone", "decay"): [],
+        ("backbone", "no_decay"): [],
+        ("head", "decay"): [],
+        ("head", "no_decay"): [],
+    }
+    for name, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        loc = "head" if id(p) in head_ids else "backbone"
+        no_decay = (p.ndim <= 1) or name.endswith(".bias")
+        groups[(loc, "no_decay" if no_decay else "decay")].append(p)
+
+    param_groups = []
+    for (loc, dec), params in groups.items():
+        if not params:
+            continue
+        param_groups.append({
+            "params": params,
+            "lr": head_lr if loc == "head" else backbone_lr,
+            "weight_decay": 0.0 if dec == "no_decay" else weight_decay,
+        })
+    return param_groups

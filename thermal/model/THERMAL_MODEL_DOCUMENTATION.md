@@ -172,6 +172,18 @@ To empirically evaluate resizing to standard `224 × 224` ImageNet dimensions (w
 
 **Conclusion:** Padding `ResNet18` to `224 × 224` improves single-model Macro-F1 (`+0.73%` on test) at `~2.9×` higher CPU inference cost, whereas the **3-model Soft Voting Ensemble at `aspect_96x160`** achieves a much larger accuracy and Macro-F1 gain (`0.7488` vs `0.7062`) while preserving fast CPU inference (`38.14 ms`).
 
+### 6.4 Regularization & Overfitting Ablation Study (Validation Only)
+
+Because `v1` validation loss rose in late epochs due to logit overconfidence, two controlled regularization ablations were evaluated on `EfficientNet-B0` strictly on the validation split (`artifacts/02_training/regularization_ablation.md`):
+
+| Variant | Recipe Summary | Val Macro-F1 | Val Acc | Val Loss | Calibrated Val ECE | Calibrated Val Brier |
+|---|---|---:|---:|---:|---:|---:|
+| **`v1` (Retained)** | Geometric augs + `wd=1e-4` + `dropout=0.25` + Temperature Scaling | **`0.7372`** | **`85.01%`** | `1.4187` | **`0.0278`** | **`0.2368`** |
+| `v2` (Jitter + Mixup) | Adds thermal brightness/contrast jitter (`±12%`) + `Mixup (α=0.2)` + `LS=0.08` + `wd=1e-2` | `0.7074` | `83.04%` | **`0.8957`** | — | — |
+| `v3` (Physics-Preserving) | Geometric augs only + `LS=0.05` + `wd=1e-3` + `dropout=0.30` + `EMA` + `Cosine` | `0.7364` | `84.88%` | `0.9277` | `0.0684` | `0.2488` |
+
+**Takeaway:** Radiometric jitter and Mixup degraded thermal discrimination (`-3.0%` F1) by distorting physical temperature contrast. Physics-preserving regularization (`v3`) lowered `Val Loss` by `-35%` and matched `v1` F1 (`0.7364`), but label smoothing slightly degraded calibrated ECE (`0.0684` vs `0.0278`). Consequently, `v1 + Temperature Scaling + Soft Voting Ensemble` remains the empirically optimal production choice.
+
 ---
 
 ## 7. Explainability (`HiResCAM`), Reliability Gates & Live Verification

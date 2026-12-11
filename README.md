@@ -85,8 +85,9 @@ Full technical details are documented in [thermal/model/THERMAL_MODEL_DOCUMENTAT
 
 **Training Protocol:** `AdamW`, `ReduceLROnPlateau` monitoring Validation Macro-F1, gradient clipping (`max_norm=2.0`), `Early Stopping`, fixed seed (`42`), and best-checkpoint selection strictly by **Validation Macro-F1**.
 
-### 2.4 Calibration & Soft Voting Ensemble (Validation Only)
+### 2.4 Calibration, Regularization Ablation & Soft Voting Ensemble (Validation Only)
 - **Temperature Scaling** fitted strictly on validation logits reduced `ECE` by **`3×`–`8×`** across all models.
+- **Regularization Ablation Study (`v1` vs `v2` vs `v3` on `EfficientNet-B0`):** Controlled validation ablations ([regularization_ablation.md](thermal/model/artifacts/02_training/regularization_ablation.md)) demonstrated that radiometric brightness/contrast jitter and Mixup harm thermal physics (`-3.0%` Macro-F1), while physics-preserving `Label Smoothing (0.05) + EMA + Cosine` cut validation loss by `-35%` (`1.42 → 0.93`) at the same Macro-F1 (`0.7364`) but yielded softer calibration (`ECE 0.0684` vs `0.0278`). Thus `v1 + Temperature Scaling` was empirically retained.
 - **Soft Voting Ensemble** search over calibrated models selected **`EfficientNet-B0 + DenseNet121 + MobileNetV3-Large`** (Val Macro-F1 `0.7567`, Val Accuracy `86.88%`, ensemble-calibrated Val ECE `0.0165`).
 
 ---

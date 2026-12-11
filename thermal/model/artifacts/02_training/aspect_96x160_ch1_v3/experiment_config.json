@@ -1,0 +1,61 @@
+{
+  "run_tag": "aspect_96x160_ch1_v3",
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "norm_mean": [
+    0.619383
+  ],
+  "norm_std": [
+    0.154371
+  ],
+  "class_names": [
+    "No-Anomaly",
+    "Cell",
+    "Cell-Multi",
+    "Cracking",
+    "Diode",
+    "Diode-Multi",
+    "Hot-Spot",
+    "Hot-Spot-Multi",
+    "Offline-Module",
+    "Shadowing",
+    "Soiling",
+    "Vegetation"
+  ],
+  "class_weights": {
+    "No-Anomaly": 0.2606,
+    "Cell": 0.9142,
+    "Cell-Multi": 1.2136,
+    "Cracking": 1.5384,
+    "Diode": 1.0834,
+    "Diode-Multi": 5.4322,
+    "Hot-Spot": 4.1623,
+    "Hot-Spot-Multi": 4.1985,
+    "Offline-Module": 1.6982,
+    "Shadowing": 1.4184,
+    "Soiling": 4.8222,
+    "Vegetation": 1.0117
+  },
+  "weight_cap": 10.0,
+  "weight_power": 0.75,
+  "seed": 42,
+  "epochs": 35,
+  "batch_size": 64,
+  "lr": 0.0003,
+  "head_lr_mult": 2.0,
+  "compact_lr": 0.001,
+  "weight_decay": 0.001,
+  "dropout": 0.3,
+  "label_smoothing": 0.05,
+  "strong_aug": false,
+  "mixup_alpha": 0.0,
+  "mixup_prob": 0.3,
+  "warmup_freeze_epochs": 1,
+  "scheduler": "cosine",
+  "ema_decay": 0.995,
+  "tta_eval": true,
+  "enable_vflip": true,
+  "max_rotation_deg": 10.0,
+  "train_samples": 13980,
+  "val_samples": 2996
+}

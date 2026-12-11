@@ -2,20 +2,23 @@
 
 Implements:
   - Weighted Cross-Entropy Loss (capped inverse-frequency weights from train split only)
-  - AdamW Optimizer
-  - ReduceLROnPlateau LR scheduler (tracking validation Macro-F1)
+  - Optional Label Smoothing, Mixup, strong thermal augmentations, EMA, 2-stage warmup,
+    differential LR, CosineAnnealingLR / ReduceLROnPlateau, and 4-way TTA evaluation
+  - AdamW Optimizer with zero weight decay on normalization & bias parameters
   - Early Stopping & best-checkpoint selection strictly by Validation Macro-F1
   - Mixed-precision (AMP) GPU training for CUDA-enabled environments
-  - Identical data splits, normalization, and augmentations across all architectures
 
-Example:
-  python thermal/model/train_thermal.py --models all --input-mode aspect_96x160 --epochs 35
-  python thermal/model/train_thermal.py --models resnet18 compact_cnn --input-mode pad_224x224
+Example (v2 regularized):
+  python thermal/model/train_thermal.py --models efficientnet_b0 --run-tag aspect_96x160_ch1_v2 ^
+    --epochs 40 --lr 1.5e-4 --head-lr-mult 4.0 --weight-decay 1e-2 --dropout 0.35 ^
+    --label-smoothing 0.08 --strong-aug --mixup-alpha 0.2 --mixup-prob 0.3 ^
+    --warmup-freeze-epochs 2 --scheduler cosine --ema-decay 0.995 --tta-eval
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -37,6 +40,7 @@ from thermal_augmentations import (
     SUPPORTED_INPUT_MODES,
     get_thermal_eval_transform,
     get_thermal_train_transform,
+    get_tta_batch,
 )
 from thermal_dataset import (
     NUM_CLASSES,
@@ -46,7 +50,12 @@ from thermal_dataset import (
     compute_train_normalization_stats,
     resolve_data_root,
 )
-from thermal_models import ALL_MODELS, build_thermal_model
+from thermal_models import (
+    ALL_MODELS,
+    build_optimizer_param_groups,
+    build_thermal_model,
+    set_backbone_trainable,
+)
 
 MODEL_DIR = Path(__file__).resolve().parent
 DEFAULT_RUNS_DIR = MODEL_DIR / "runs"
@@ -60,6 +69,24 @@ def seed_everything(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = False
     torch.backends.cudnn.benchmark = True
+
+
+class ModelEMA:
+    """Exponential Moving Average of model weights for smoother generalization."""
+
+    def __init__(self, model: nn.Module, decay: float = 0.995) -> None:
+        self.decay = float(decay)
+        self.module = copy.deepcopy(model).eval()
+        for p in self.module.parameters():
+            p.requires_grad_(False)
+
+    @torch.no_grad()
+    def update(self, model: nn.Module) -> None:
+        d = self.decay
+        for ema_p, p in zip(self.module.parameters(), model.parameters()):
+            ema_p.data.mul_(d).add_(p.data, alpha=1.0 - d)
+        for ema_b, b in zip(self.module.buffers(), model.buffers()):
+            ema_b.copy_(b)
 
 
 def _plot_training_curves(history: list[dict], out_path: Path, title: str) -> None:
@@ -99,6 +126,7 @@ def evaluate_loader(
     criterion: nn.Module,
     device: torch.device,
     use_amp: bool,
+    use_tta: bool = False,
 ) -> tuple[float, float, float, np.ndarray, np.ndarray]:
     model.eval()
     total_loss = 0.0
@@ -110,7 +138,11 @@ def evaluate_loader(
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True)
         with torch.amp.autocast(device_type=device.type, enabled=use_amp):
-            logits = model(images)
+            if use_tta:
+                views = get_tta_batch(images)
+                logits = torch.stack([model(v) for v in views], dim=0).mean(dim=0)
+            else:
+                logits = model(images)
             loss = criterion(logits, labels)
         batch_size = labels.size(0)
         total_loss += loss.item() * batch_size
@@ -125,6 +157,39 @@ def evaluate_loader(
     acc = float(accuracy_score(labels_np, preds_np))
     macro_f1 = float(f1_score(labels_np, preds_np, average="macro", zero_division=0))
     return avg_loss, acc, macro_f1, logits_np, labels_np
+
+
+def _make_optimizer_and_scheduler(
+    model: nn.Module,
+    model_name: str,
+    base_lr: float,
+    head_lr: float,
+    args: argparse.Namespace,
+    remaining_epochs: int,
+):
+    param_groups = build_optimizer_param_groups(
+        model=model,
+        model_name=model_name,
+        backbone_lr=base_lr,
+        head_lr=head_lr,
+        weight_decay=args.weight_decay,
+    )
+    optimizer = torch.optim.AdamW(param_groups)
+    if args.scheduler == "cosine":
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer,
+            T_max=max(1, remaining_epochs),
+            eta_min=1e-6,
+        )
+    else:
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer,
+            mode="max",
+            factor=0.5,
+            patience=args.lr_patience,
+            min_lr=1e-6,
+        )
+    return optimizer, scheduler
 
 
 def train_single_model(
@@ -152,36 +217,67 @@ def train_single_model(
     ).to(device)
 
     param_count = sum(p.numel() for p in model.parameters())
-    criterion = nn.CrossEntropyLoss(weight=class_weights.to(device))
-    lr = args.compact_lr if model_name == "compact_cnn" else args.lr
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=args.weight_decay)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer,
-        mode="max",
-        factor=0.5,
-        patience=args.lr_patience,
-        min_lr=1e-6,
+    criterion = nn.CrossEntropyLoss(
+        weight=class_weights.to(device),
+        label_smoothing=args.label_smoothing,
     )
+    # Unsmoothed validation criterion for clean loss comparability across experiments
+    val_criterion = nn.CrossEntropyLoss(weight=class_weights.to(device))
+
+    base_lr = args.compact_lr if model_name == "compact_cnn" else args.lr
+    head_lr = base_lr if model_name == "compact_cnn" else base_lr * args.head_lr_mult
+    warmup_epochs = args.warmup_freeze_epochs if pretrained else 0
+
+    if warmup_epochs > 0:
+        set_backbone_trainable(model, model_name, trainable=False)
+        optimizer, scheduler = _make_optimizer_and_scheduler(
+            model, model_name, base_lr, head_lr, args, remaining_epochs=warmup_epochs
+        )
+    else:
+        optimizer, scheduler = _make_optimizer_and_scheduler(
+            model, model_name, base_lr, head_lr, args, remaining_epochs=args.epochs
+        )
+
+    ema = ModelEMA(model, decay=args.ema_decay) if args.ema_decay > 0 else None
     use_amp = (device.type == "cuda") and (not args.no_amp)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     best_val_f1 = -1.0
     best_val_acc = 0.0
+    best_val_loss = 999.0
+    best_train_f1 = 0.0
     best_epoch = 0
     best_val_logits = None
     best_val_labels = None
+    best_used_ema = False
     epochs_no_improve = 0
     history: list[dict] = []
 
     print(
-        f"\n{'='*72}\n"
+        f"\n{'='*76}\n"
         f"Training {model_name} | pretrained={pretrained} | params={param_count:,} | "
-        f"input={args.input_mode} | in_ch={args.in_channels} | lr={lr} | device={device}\n"
-        f"{'='*72}"
+        f"input={args.input_mode} | lr={base_lr} (head={head_lr}) | wd={args.weight_decay} | "
+        f"ls={args.label_smoothing} | mixup={args.mixup_alpha} | ema={args.ema_decay} | "
+        f"sched={args.scheduler}\n"
+        f"{'='*76}"
     )
     t_start = time.perf_counter()
 
     for epoch in range(1, args.epochs + 1):
+        if warmup_epochs > 0 and epoch == warmup_epochs + 1:
+            print(f"--- Unfreezing full backbone for {model_name} at epoch {epoch} ---")
+            set_backbone_trainable(model, model_name, trainable=True)
+            optimizer, scheduler = _make_optimizer_and_scheduler(
+                model,
+                model_name,
+                base_lr,
+                head_lr,
+                args,
+                remaining_epochs=args.epochs - warmup_epochs,
+            )
+            if ema is not None:
+                ema = ModelEMA(model, decay=args.ema_decay)
+
         model.train()
         running_loss = 0.0
         seen = 0
@@ -199,9 +295,21 @@ def train_single_model(
             labels = labels.to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
 
+            use_mixup = (
+                args.mixup_alpha > 0
+                and random.random() < args.mixup_prob
+                and epoch > warmup_epochs
+            )
             with torch.amp.autocast(device_type=device.type, enabled=use_amp):
-                logits = model(images)
-                loss = criterion(logits, labels)
+                if use_mixup:
+                    lam = float(np.random.beta(args.mixup_alpha, args.mixup_alpha))
+                    perm = torch.randperm(images.size(0), device=device)
+                    mixed_x = lam * images + (1.0 - lam) * images[perm]
+                    logits = model(mixed_x)
+                    loss = lam * criterion(logits, labels) + (1.0 - lam) * criterion(logits, labels[perm])
+                else:
+                    logits = model(images)
+                    loss = criterion(logits, labels)
 
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
@@ -209,23 +317,47 @@ def train_single_model(
             scaler.step(optimizer)
             scaler.update()
 
+            if ema is not None:
+                ema.update(model)
+
             bs = labels.size(0)
             running_loss += loss.item() * bs
             seen += bs
-            train_preds.append(logits.detach().argmax(dim=1).cpu().numpy())
-            train_targets.append(labels.detach().cpu().numpy())
+            if not use_mixup:
+                train_preds.append(logits.detach().argmax(dim=1).cpu().numpy())
+                train_targets.append(labels.detach().cpu().numpy())
 
         train_loss = running_loss / max(1, seen)
-        tr_p = np.concatenate(train_preds)
-        tr_y = np.concatenate(train_targets)
-        train_acc = float(accuracy_score(tr_y, tr_p))
-        train_f1 = float(f1_score(tr_y, tr_p, average="macro", zero_division=0))
+        if train_preds:
+            tr_p = np.concatenate(train_preds)
+            tr_y = np.concatenate(train_targets)
+            train_acc = float(accuracy_score(tr_y, tr_p))
+            train_f1 = float(f1_score(tr_y, tr_p, average="macro", zero_division=0))
+        else:
+            train_acc, train_f1 = 0.0, 0.0
 
+        eval_model = ema.module if (ema is not None and epoch > warmup_epochs) else model
         val_loss, val_acc, val_f1, val_logits, val_labels = evaluate_loader(
-            model, val_loader, criterion, device, use_amp
+            eval_model, val_loader, val_criterion, device, use_amp, use_tta=False
         )
+        # If EMA is active, also check raw model and keep whichever is better on val Macro-F1
+        used_ema_this_ep = (eval_model is not model)
+        if used_ema_this_ep:
+            raw_vl, raw_va, raw_vf1, raw_logits, raw_labels = evaluate_loader(
+                model, val_loader, val_criterion, device, use_amp, use_tta=False
+            )
+            if raw_vf1 > val_f1:
+                val_loss, val_acc, val_f1, val_logits, val_labels = (
+                    raw_vl, raw_va, raw_vf1, raw_logits, raw_labels
+                )
+                eval_model = model
+                used_ema_this_ep = False
+
         current_lr = optimizer.param_groups[0]["lr"]
-        scheduler.step(val_f1)
+        if args.scheduler == "cosine":
+            scheduler.step()
+        else:
+            scheduler.step(val_f1)
 
         row = {
             "epoch": epoch,
@@ -236,34 +368,62 @@ def train_single_model(
             "val_loss": round(val_loss, 5),
             "val_acc": round(val_acc, 5),
             "val_macro_f1": round(val_f1, 5),
+            "used_ema": used_ema_this_ep,
         }
         history.append(row)
 
         improved = val_f1 > (best_val_f1 + 1e-4)
         marker = "*" if improved else ""
+        ema_tag = "[EMA]" if used_ema_this_ep else "     "
         print(
             f"Ep {epoch:02d}/{args.epochs} | lr={current_lr:.2e} | "
             f"tr_loss={train_loss:.4f} tr_f1={train_f1:.4f} | "
-            f"val_loss={val_loss:.4f} val_acc={val_acc:.4f} val_f1={val_f1:.4f} {marker}"
+            f"val_loss={val_loss:.4f} val_acc={val_acc:.4f} val_f1={val_f1:.4f} {ema_tag} {marker}"
         )
 
         if improved:
             best_val_f1 = val_f1
             best_val_acc = val_acc
+            best_val_loss = val_loss
+            best_train_f1 = train_f1
             best_epoch = epoch
             best_val_logits = val_logits
             best_val_labels = val_labels
+            best_used_ema = used_ema_this_ep
             epochs_no_improve = 0
-            torch.save(model.state_dict(), model_out / "best_weights.pt")
+            torch.save(eval_model.state_dict(), model_out / "best_weights.pt")
         else:
-            epochs_no_improve += 1
-            if epochs_no_improve >= args.early_stopping_patience:
-                print(f"Early stopping triggered for {model_name} at epoch {epoch} (best epoch: {best_epoch}).")
-                break
+            if epoch > warmup_epochs:
+                epochs_no_improve += 1
+                if epochs_no_improve >= args.early_stopping_patience:
+                    print(f"Early stopping triggered for {model_name} at epoch {epoch} (best epoch: {best_epoch}).")
+                    break
 
     elapsed_sec = time.perf_counter() - t_start
     weights_path = model_out / "best_weights.pt"
     size_mb = weights_path.stat().st_size / (1024 * 1024)
+
+    tta_val_f1 = None
+    tta_val_acc = None
+    tta_val_loss = None
+    if args.tta_eval:
+        model.load_state_dict(torch.load(weights_path, map_location=device, weights_only=True))
+        tta_vl, tta_va, tta_vf1, tta_logits, tta_labels = evaluate_loader(
+            model, val_loader, val_criterion, device, use_amp, use_tta=True
+        )
+        tta_val_loss = round(tta_vl, 5)
+        tta_val_acc = round(tta_va, 5)
+        tta_val_f1 = round(tta_vf1, 5)
+        print(
+            f">>> 4-way TTA on best {model_name} checkpoint: "
+            f"val_loss={tta_vl:.4f} | val_acc={tta_va:.4f} | val_f1={tta_vf1:.4f} "
+            f"(single-view={best_val_f1:.4f}, delta={tta_vf1 - best_val_f1:+.4f})"
+        )
+        np.savez_compressed(
+            model_out / "val_logits_tta.npz",
+            logits=tta_logits,
+            labels=tta_labels,
+        )
 
     np.savez_compressed(
         model_out / "val_logits.npz",
@@ -279,13 +439,26 @@ def train_single_model(
         "input_mode": args.input_mode,
         "in_channels": args.in_channels,
         "dropout": args.dropout,
+        "weight_decay": args.weight_decay,
+        "label_smoothing": args.label_smoothing,
+        "strong_aug": args.strong_aug,
+        "mixup_alpha": args.mixup_alpha,
+        "ema_decay": args.ema_decay,
+        "scheduler": args.scheduler,
         "norm_mean": norm_mean,
         "norm_std": norm_std,
         "class_names": THERMAL_CLASSES,
         "seed": args.seed,
         "best_epoch": best_epoch,
+        "best_used_ema": best_used_ema,
+        "best_train_macro_f1": round(best_train_f1, 5),
+        "best_val_loss": round(best_val_loss, 5),
         "best_val_macro_f1": round(best_val_f1, 5),
         "best_val_acc": round(best_val_acc, 5),
+        "train_val_f1_gap": round(best_train_f1 - best_val_f1, 5),
+        "tta_val_loss": tta_val_loss,
+        "tta_val_acc": tta_val_acc,
+        "tta_val_macro_f1": tta_val_f1,
         "param_count": param_count,
         "weights_size_mb": round(size_mb, 3),
         "train_seconds": round(elapsed_sec, 2),
@@ -313,17 +486,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--in-channels", type=int, choices=[1, 3], default=1)
     parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--lr", type=float, default=3e-4, help="Initial LR for pretrained models.")
+    parser.add_argument("--lr", type=float, default=3e-4, help="Initial backbone LR for pretrained models.")
+    parser.add_argument("--head-lr-mult", type=float, default=1.0, help="Classifier head LR multiplier.")
     parser.add_argument("--compact-lr", type=float, default=1e-3, help="Initial LR for compact_cnn.")
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--dropout", type=float, default=0.25)
-    parser.add_argument("--weight-cap", type=float, default=10.0, help="Max cap on inverse-frequency class weights.")
-    parser.add_argument("--weight-power", type=float, default=0.75, help="Exponent on inverse-frequency weights (1.0=full, 0.5-0.75=smoothed).")
+    parser.add_argument("--label-smoothing", type=float, default=0.0)
+    parser.add_argument("--strong-aug", action="store_true", help="Enable RandomAffine + thermal radiometric jitter.")
+    parser.add_argument("--mixup-alpha", type=float, default=0.0)
+    parser.add_argument("--mixup-prob", type=float, default=0.3)
+    parser.add_argument("--warmup-freeze-epochs", type=int, default=0)
+    parser.add_argument("--scheduler", choices=["plateau", "cosine"], default="plateau")
+    parser.add_argument("--ema-decay", type=float, default=0.0)
+    parser.add_argument("--tta-eval", action="store_true", help="Also evaluate best checkpoint with 4-way TTA.")
+    parser.add_argument("--weight-cap", type=float, default=10.0)
+    parser.add_argument("--weight-power", type=float, default=0.75)
     parser.add_argument("--lr-patience", type=int, default=3)
     parser.add_argument("--early-stopping-patience", type=int, default=8)
     parser.add_argument("--num-workers", type=int, default=0 if os.name == "nt" else 4)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--run-tag", type=str, default=None, help="Subdirectory under runs/. Defaults to <input_mode>_ch<in_channels>.")
+    parser.add_argument("--run-tag", type=str, default=None)
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR)
     parser.add_argument("--processed-dir", type=Path, default=PROCESSED_DIR)
     parser.add_argument("--no-pretrained", action="store_true")
@@ -331,7 +513,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-vflip", action="store_true")
     parser.add_argument("--max-rotation", type=float, default=10.0)
     parser.add_argument("--quiet", action="store_true")
-    parser.add_argument("--skip-existing", action="store_true", help="Skip models that already have model_meta.json in run_dir.")
     return parser.parse_args()
 
 
@@ -343,7 +524,7 @@ def main() -> None:
             raise ValueError(f"Unknown model '{m}'. Valid choices: {ALL_MODELS}")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using device: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""))
+    print(f"Using device: {device}")
 
     data_root = resolve_data_root(args.raw_dir)
     train_csv = args.processed_dir / "train.csv"
@@ -366,9 +547,6 @@ def main() -> None:
         max_weight=args.weight_cap,
         power=args.weight_power,
     )
-    print("Capped class weights (train split only):")
-    for cls_name, w in zip(THERMAL_CLASSES, class_weights.tolist()):
-        print(f"  {cls_name:16s}: {w:.3f}")
 
     train_tf = get_thermal_train_transform(
         input_mode=args.input_mode,
@@ -376,6 +554,7 @@ def main() -> None:
         std=norm_std,
         enable_vflip=not args.no_vflip,
         max_rotation_deg=args.max_rotation,
+        strong_aug=args.strong_aug,
     )
     eval_tf = get_thermal_eval_transform(
         input_mode=args.input_mode,
@@ -405,7 +584,6 @@ def main() -> None:
         persistent_workers=workers > 0,
     )
 
-    # Save shared experiment config to runs/ and artifacts/
     exp_config = {
         "run_tag": run_tag,
         "input_mode": args.input_mode,
@@ -420,9 +598,18 @@ def main() -> None:
         "epochs": args.epochs,
         "batch_size": args.batch_size,
         "lr": args.lr,
+        "head_lr_mult": args.head_lr_mult,
         "compact_lr": args.compact_lr,
         "weight_decay": args.weight_decay,
         "dropout": args.dropout,
+        "label_smoothing": args.label_smoothing,
+        "strong_aug": args.strong_aug,
+        "mixup_alpha": args.mixup_alpha,
+        "mixup_prob": args.mixup_prob,
+        "warmup_freeze_epochs": args.warmup_freeze_epochs,
+        "scheduler": args.scheduler,
+        "ema_decay": args.ema_decay,
+        "tta_eval": args.tta_eval,
         "enable_vflip": not args.no_vflip,
         "max_rotation_deg": args.max_rotation,
         "train_samples": len(train_ds),
@@ -430,22 +617,12 @@ def main() -> None:
     }
     (run_dir / "experiment_config.json").write_text(json.dumps(exp_config, indent=2), encoding="utf-8")
 
-    art_data_dir = DEFAULT_ARTIFACTS_DIR / "01_data_verification"
-    art_data_dir.mkdir(parents=True, exist_ok=True)
-    (art_data_dir / f"preprocessing_and_weights_{run_tag}.json").write_text(
-        json.dumps(exp_config, indent=2), encoding="utf-8"
-    )
     art_train_dir = DEFAULT_ARTIFACTS_DIR / "02_training" / run_tag
     art_train_dir.mkdir(parents=True, exist_ok=True)
     (art_train_dir / "experiment_config.json").write_text(json.dumps(exp_config, indent=2), encoding="utf-8")
 
     summaries = []
     for model_name in selected_models:
-        existing_meta = run_dir / model_name / "model_meta.json"
-        if args.skip_existing and existing_meta.is_file():
-            print(f"Skipping {model_name} (already completed -> {existing_meta})")
-            summaries.append(json.loads(existing_meta.read_text(encoding="utf-8")))
-            continue
         summary = train_single_model(
             model_name=model_name,
             train_loader=train_loader,
@@ -459,7 +636,6 @@ def main() -> None:
         )
         summaries.append(summary)
 
-    # Merge with any previously trained models in this run_dir
     summary_path = run_dir / "benchmark_val_summary.json"
     existing_map = {}
     if summary_path.is_file():
@@ -476,24 +652,27 @@ def main() -> None:
         "",
         f"- **Input Mode:** `{args.input_mode}` | **Channels:** `{args.in_channels}` | **Seed:** `{args.seed}`",
         "",
-        "| Model | Best Epoch | Val Macro-F1 | Val Acc | Params | Size (MB) | Train Time (s) |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Model | Best Ep | Val Macro-F1 | Val Acc | Val Loss | Train-Val F1 Gap | TTA Val F1 | Size (MB) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in merged:
+        tta_str = f"{r['tta_val_macro_f1']:.4f}" if r.get("tta_val_macro_f1") is not None else "—"
         md_lines.append(
             f"| {r['model_name']} | {r['best_epoch']} | **{r['best_val_macro_f1']:.4f}** | "
-            f"{r['best_val_acc']:.4f} | {r['param_count']:,} | {r['weights_size_mb']:.2f} | {r['train_seconds']:.1f} |"
+            f"{r['best_val_acc']:.4f} | {r.get('best_val_loss', 0):.4f} | "
+            f"{r.get('train_val_f1_gap', 0):+.3f} | {tta_str} | {r['weights_size_mb']:.2f} |"
         )
     (art_train_dir / "benchmark_val_summary.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"\nSaved training documentation artifacts -> {art_train_dir}")
 
     print("\n=== Validation Benchmark Summary ===")
-    print(f"{'Model':20s} | {'Val Macro-F1':>12s} | {'Val Acc':>8s} | {'Params':>11s} | {'Size (MB)':>9s}")
+    print(f"{'Model':20s} | {'Val F1':>7s} | {'Val Acc':>7s} | {'ValLoss':>7s} | {'F1 Gap':>7s} | {'TTA F1':>7s}")
     print("-" * 72)
     for r in merged:
+        tta_str = f"{r['tta_val_macro_f1']:7.4f}" if r.get("tta_val_macro_f1") is not None else "      -"
         print(
-            f"{r['model_name']:20s} | {r['best_val_macro_f1']:12.4f} | "
-            f"{r['best_val_acc']:8.4f} | {r['param_count']:11,d} | {r['weights_size_mb']:9.2f}"
+            f"{r['model_name']:20s} | {r['best_val_macro_f1']:7.4f} | {r['best_val_acc']:7.4f} | "
+            f"{r.get('best_val_loss', 0):7.4f} | {r.get('train_val_f1_gap', 0):+7.3f} | {tta_str}"
         )
 
 
