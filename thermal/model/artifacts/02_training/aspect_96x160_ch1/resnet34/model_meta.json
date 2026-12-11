@@ -1,0 +1,34 @@
+{
+  "model_name": "resnet34",
+  "pretrained": true,
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "dropout": 0.25,
+  "norm_mean": [
+    0.619383
+  ],
+  "norm_std": [
+    0.154371
+  ],
+  "class_names": [
+    "No-Anomaly",
+    "Cell",
+    "Cell-Multi",
+    "Cracking",
+    "Diode",
+    "Diode-Multi",
+    "Hot-Spot",
+    "Hot-Spot-Multi",
+    "Offline-Module",
+    "Shadowing",
+    "Soiling",
+    "Vegetation"
+  ],
+  "seed": 42,
+  "best_epoch": 34,
+  "best_val_macro_f1": 0.71103,
+  "best_val_acc": 0.83879,
+  "param_count": 21284556,
+  "weights_size_mb": 81.329,
+  "train_seconds": 1013.09
+}

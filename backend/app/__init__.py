@@ -1,0 +1,1 @@
+"""SolarShield FastAPI backend package."""

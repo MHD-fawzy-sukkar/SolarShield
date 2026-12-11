@@ -1,5 +1,12 @@
 /.venv/
 /elpv-dataset/
 /el_prepared/
+/thermal/data/raw/
+/thermal/model/runs/
 **/__pycache__/
 **/.ipynb_checkpoints/
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+backend/*.db
+.env

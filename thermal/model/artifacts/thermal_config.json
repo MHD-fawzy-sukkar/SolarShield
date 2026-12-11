@@ -1,0 +1,73 @@
+{
+  "model_family": "thermal_pv_classifier",
+  "deployment_mode": "soft_voting_ensemble",
+  "ensemble_temperature": 0.825,
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "norm_mean": [
+    0.619383
+  ],
+  "norm_std": [
+    0.154371
+  ],
+  "class_names": [
+    "No-Anomaly",
+    "Cell",
+    "Cell-Multi",
+    "Cracking",
+    "Diode",
+    "Diode-Multi",
+    "Hot-Spot",
+    "Hot-Spot-Multi",
+    "Offline-Module",
+    "Shadowing",
+    "Soiling",
+    "Vegetation"
+  ],
+  "models": [
+    {
+      "model_name": "efficientnet_b0",
+      "weights_file": "efficientnet_b0.pt",
+      "temperature": 2.15855,
+      "dropout": 0.25,
+      "val_macro_f1": 0.73718,
+      "val_ece_after": 0.02775,
+      "cpu_inference_ms": 8.73,
+      "weights_size_mb": 15.63
+    },
+    {
+      "model_name": "densenet121",
+      "weights_file": "densenet121.pt",
+      "temperature": 2.08379,
+      "dropout": 0.25,
+      "val_macro_f1": 0.73029,
+      "val_ece_after": 0.01295,
+      "cpu_inference_ms": 21.51,
+      "weights_size_mb": 27.13
+    },
+    {
+      "model_name": "mobilenet_v3_large",
+      "weights_file": "mobilenet_v3_large.pt",
+      "temperature": 2.96148,
+      "dropout": 0.25,
+      "val_macro_f1": 0.72535,
+      "val_ece_after": 0.01875,
+      "cpu_inference_ms": 7.9,
+      "weights_size_mb": 16.284
+    }
+  ],
+  "primary_xai_model": "efficientnet_b0",
+  "image_sanity_limits": {
+    "min_width": 16,
+    "min_height": 16,
+    "max_file_size_mb": 15.0,
+    "min_pixel_std": 3.0,
+    "max_aspect_ratio": 4.0,
+    "warn_color_saturation": 0.35
+  },
+  "review_thresholds": {
+    "min_calibrated_confidence": 0.65,
+    "max_entropy_ratio": 0.6,
+    "max_ensemble_disagreement": 0.3
+  }
+}

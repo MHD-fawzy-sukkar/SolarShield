@@ -1,0 +1,10 @@
+# Keep heavy checkpoints, temp runs, and local secrets out of Git
+runs/
+artifacts/*.pt
+artifacts/*.pth
+artifacts/**/*.pt
+artifacts/**/*.pth
+artifacts/**/*.npz
+__pycache__/
+*.pyc
+.env

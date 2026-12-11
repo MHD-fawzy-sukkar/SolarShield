@@ -1,0 +1,47 @@
+{
+  "model_name": "efficientnet_b0",
+  "pretrained": true,
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "dropout": 0.3,
+  "weight_decay": 0.001,
+  "label_smoothing": 0.05,
+  "strong_aug": false,
+  "mixup_alpha": 0.0,
+  "ema_decay": 0.995,
+  "scheduler": "cosine",
+  "norm_mean": [
+    0.619383
+  ],
+  "norm_std": [
+    0.154371
+  ],
+  "class_names": [
+    "No-Anomaly",
+    "Cell",
+    "Cell-Multi",
+    "Cracking",
+    "Diode",
+    "Diode-Multi",
+    "Hot-Spot",
+    "Hot-Spot-Multi",
+    "Offline-Module",
+    "Shadowing",
+    "Soiling",
+    "Vegetation"
+  ],
+  "seed": 42,
+  "best_epoch": 33,
+  "best_used_ema": true,
+  "best_train_macro_f1": 0.98568,
+  "best_val_loss": 0.92773,
+  "best_val_macro_f1": 0.73636,
+  "best_val_acc": 0.8488,
+  "train_val_f1_gap": 0.24932,
+  "tta_val_loss": 0.89556,
+  "tta_val_acc": 0.85347,
+  "tta_val_macro_f1": 0.73437,
+  "param_count": 4022344,
+  "weights_size_mb": 15.63,
+  "train_seconds": 1052.01
+}
