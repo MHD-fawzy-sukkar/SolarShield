@@ -1,0 +1,4 @@
+True / Predicted,No Defect,Suspected Defect,Confirmed Defect
+No Defect,161,70,2
+Suspected Defect,8,28,10
+Confirmed Defect,7,4,111
