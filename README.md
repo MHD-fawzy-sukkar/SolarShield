@@ -8,7 +8,7 @@
 
 ## Team preview
 
-[Start the Docker app](#docker-preview) and open **EL Cell Inspection**. This branch includes all four Model 5 checkpoints. Thermal inspection requires three separate weight files. The benchmark page displays recorded test results even when live thermal inference is unavailable.
+[Start the Docker app](#docker-preview) to use **Thermal Inspection** and **EL Cell Inspection**. Git includes the three thermal checkpoints and four EL Model 5 checkpoints. The benchmark page displays recorded thermal test results. Check the live status of each predictor in the sidebar.
 
 ### EL cell inspection
 
@@ -198,21 +198,23 @@ docker compose up -d --build --wait
 
 For an existing checkout on this branch, run the last command from the repository root. The initial build downloads CPU PyTorch and the application dependencies.
 
-1. Open [SolarShield](http://127.0.0.1:3010) and choose **EL Cell Inspection**. [Health](http://127.0.0.1:3010/health) should report `el_model_ready: true` and `database_engine: postgresql`.
+1. Open [SolarShield](http://127.0.0.1:3010) and choose **EL Cell Inspection**. [Health](http://127.0.0.1:3010/health) should report `el_model_ready: true`, `thermal_model_ready: true` and `database_engine: postgresql`.
 2. Download [cell1566.png](https://raw.githubusercontent.com/zae-bayern/elpv-dataset/93e82ae507c36b3f2c8227eade8b792fcbefcca6/src/elpv_dataset/data/images/cell1566.png) and [cell0421.png](https://raw.githubusercontent.com/zae-bayern/elpv-dataset/93e82ae507c36b3f2c8227eade8b792fcbefcca6/src/elpv_dataset/data/images/cell0421.png) from ELPV. Run each separately. Expect No Defect (about 92%) and Confirmed Defect (about 95%), respectively.
 3. Open **Visual Attribution** to inspect the overlay, then reopen both records in **Inspection Log**.
 
 [API docs](http://127.0.0.1:8010/docs) are available on port 8010. Override the host ports with `SOLARSHIELD_WEB_PORT` and `SOLARSHIELD_API_PORT`. PostgreSQL uses an internal network and the persistent `pgdata` volume. Run `docker compose down` to stop the stack while retaining records.
 
-### Activate thermal inspection
+### Verify thermal inspection
 
-Place the evaluated checkpoints next to the existing `thermal_config.json` in `thermal/model/artifacts/`:
+The backend loads these files alongside `thermal_config.json` in `thermal/model/artifacts/`:
 
 - `efficientnet_b0.pt`
 - `densenet121.pt`
 - `mobilenet_v3_large.pt`
 
-Compose mounts that directory read-only. Run `docker compose restart backend`, wait for [health](http://127.0.0.1:3010/health) to show `thermal_model_ready: true`, then refresh the page. If a model stays offline, check `docker compose logs backend`. Verify the two thermal crops against the [recorded demo](thermal/model/artifacts/05_live_demo/live_demo_summary.md): 18343 (No-Anomaly) and 1304 (Diode). Downloading the raw dataset is optional for file uploads.
+Compose mounts that directory read-only. If you already ran the EL-only preview, run `git pull --ff-only` on `integration/final`, then `docker compose restart backend` and refresh the page after startup. If a model stays offline, check `docker compose logs backend`.
+
+Upload grayscale thermal module crops on **Thermal Inspection**. The [recorded demo](thermal/model/artifacts/05_live_demo/live_demo_summary.md) includes 18343.jpg (No-Anomaly, 99.38%) and 1304.jpg (Diode, 99.50%). To populate the optional built-in thermal samples, run `python thermal/model/download_data.py` with the thermal dependencies installed and reload the page.
 
 ### Local development
 1. **Install Python dependencies & start Backend (`port 8000`):**
