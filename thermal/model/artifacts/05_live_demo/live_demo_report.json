@@ -1,0 +1,257 @@
+{
+  "ensemble_samples": [
+    {
+      "image_id": "18343",
+      "true_class": "No-Anomaly",
+      "predicted_class": "No-Anomaly",
+      "correct": true,
+      "calibrated_confidence": 0.99381,
+      "top2_class": "Offline-Module",
+      "top2_prob": 0.00513,
+      "entropy_ratio": 0.017,
+      "ensemble_disagreement": 0.0289,
+      "review_flag": false,
+      "review_reasons": [],
+      "severity": "normal",
+      "panel_file": "hirescam_panels\\No-Anomaly_18343.png",
+      "inference_ms": 259.67
+    },
+    {
+      "image_id": "5974",
+      "true_class": "Cell",
+      "predicted_class": "Soiling",
+      "correct": false,
+      "calibrated_confidence": 0.54794,
+      "top2_class": "Cracking",
+      "top2_prob": 0.20718,
+      "entropy_ratio": 0.4783,
+      "ensemble_disagreement": 0.5052,
+      "review_flag": true,
+      "review_reasons": [
+        "low calibrated confidence (0.55)",
+        "ensemble disagreement (0.51)"
+      ],
+      "severity": "low",
+      "panel_file": "hirescam_panels\\Cell_5974.png",
+      "inference_ms": 85.64
+    },
+    {
+      "image_id": "3863",
+      "true_class": "Cell-Multi",
+      "predicted_class": "Cell-Multi",
+      "correct": true,
+      "calibrated_confidence": 0.71437,
+      "top2_class": "Cracking",
+      "top2_prob": 0.18205,
+      "entropy_ratio": 0.3619,
+      "ensemble_disagreement": 0.4513,
+      "review_flag": true,
+      "review_reasons": [
+        "ensemble disagreement (0.45)"
+      ],
+      "severity": "high",
+      "panel_file": "hirescam_panels\\Cell-Multi_3863.png",
+      "inference_ms": 87.32
+    },
+    {
+      "image_id": "7321",
+      "true_class": "Cracking",
+      "predicted_class": "Cell-Multi",
+      "correct": false,
+      "calibrated_confidence": 0.25716,
+      "top2_class": "Soiling",
+      "top2_prob": 0.2345,
+      "entropy_ratio": 0.6555,
+      "ensemble_disagreement": 0.6246,
+      "review_flag": true,
+      "review_reasons": [
+        "low calibrated confidence (0.26)",
+        "high prediction entropy (0.66)",
+        "ensemble disagreement (0.62)"
+      ],
+      "severity": "high",
+      "panel_file": "hirescam_panels\\Cracking_7321.png",
+      "inference_ms": 86.42
+    },
+    {
+      "image_id": "1304",
+      "true_class": "Diode",
+      "predicted_class": "Diode",
+      "correct": true,
+      "calibrated_confidence": 0.99497,
+      "top2_class": "No-Anomaly",
+      "top2_prob": 0.00178,
+      "entropy_ratio": 0.0168,
+      "ensemble_disagreement": 0.0456,
+      "review_flag": false,
+      "review_reasons": [],
+      "severity": "high",
+      "panel_file": "hirescam_panels\\Diode_1304.png",
+      "inference_ms": 90.43
+    },
+    {
+      "image_id": "829",
+      "true_class": "Diode-Multi",
+      "predicted_class": "Diode-Multi",
+      "correct": true,
+      "calibrated_confidence": 0.99812,
+      "top2_class": "Diode",
+      "top2_prob": 0.00082,
+      "entropy_ratio": 0.0067,
+      "ensemble_disagreement": 0.0114,
+      "review_flag": false,
+      "review_reasons": [],
+      "severity": "critical",
+      "panel_file": "hirescam_panels\\Diode-Multi_829.png",
+      "inference_ms": 88.34
+    },
+    {
+      "image_id": "6767",
+      "true_class": "Hot-Spot",
+      "predicted_class": "Hot-Spot",
+      "correct": true,
+      "calibrated_confidence": 0.63255,
+      "top2_class": "Hot-Spot-Multi",
+      "top2_prob": 0.36024,
+      "entropy_ratio": 0.2835,
+      "ensemble_disagreement": 0.775,
+      "review_flag": true,
+      "review_reasons": [
+        "low calibrated confidence (0.63)",
+        "ensemble disagreement (0.78)"
+      ],
+      "severity": "high",
+      "panel_file": "hirescam_panels\\Hot-Spot_6767.png",
+      "inference_ms": 90.71
+    },
+    {
+      "image_id": "7988",
+      "true_class": "Hot-Spot-Multi",
+      "predicted_class": "Hot-Spot-Multi",
+      "correct": true,
+      "calibrated_confidence": 0.70954,
+      "top2_class": "Cracking",
+      "top2_prob": 0.15985,
+      "entropy_ratio": 0.3482,
+      "ensemble_disagreement": 0.3409,
+      "review_flag": true,
+      "review_reasons": [
+        "ensemble disagreement (0.34)"
+      ],
+      "severity": "critical",
+      "panel_file": "hirescam_panels\\Hot-Spot-Multi_7988.png",
+      "inference_ms": 89.46
+    },
+    {
+      "image_id": "283",
+      "true_class": "Offline-Module",
+      "predicted_class": "Offline-Module",
+      "correct": true,
+      "calibrated_confidence": 0.68956,
+      "top2_class": "No-Anomaly",
+      "top2_prob": 0.20081,
+      "entropy_ratio": 0.3967,
+      "ensemble_disagreement": 0.4921,
+      "review_flag": true,
+      "review_reasons": [
+        "ensemble disagreement (0.49)"
+      ],
+      "severity": "critical",
+      "panel_file": "hirescam_panels\\Offline-Module_283.png",
+      "inference_ms": 112.37
+    },
+    {
+      "image_id": "2696",
+      "true_class": "Shadowing",
+      "predicted_class": "Shadowing",
+      "correct": true,
+      "calibrated_confidence": 0.8949,
+      "top2_class": "No-Anomaly",
+      "top2_prob": 0.03865,
+      "entropy_ratio": 0.2135,
+      "ensemble_disagreement": 0.1652,
+      "review_flag": false,
+      "review_reasons": [],
+      "severity": "low",
+      "panel_file": "hirescam_panels\\Shadowing_2696.png",
+      "inference_ms": 90.65
+    },
+    {
+      "image_id": "8252",
+      "true_class": "Soiling",
+      "predicted_class": "Soiling",
+      "correct": true,
+      "calibrated_confidence": 0.33573,
+      "top2_class": "Cracking",
+      "top2_prob": 0.21587,
+      "entropy_ratio": 0.694,
+      "ensemble_disagreement": 0.6209,
+      "review_flag": true,
+      "review_reasons": [
+        "low calibrated confidence (0.34)",
+        "high prediction entropy (0.69)",
+        "ensemble disagreement (0.62)"
+      ],
+      "severity": "low",
+      "panel_file": "hirescam_panels\\Soiling_8252.png",
+      "inference_ms": 91.15
+    },
+    {
+      "image_id": "9052",
+      "true_class": "Vegetation",
+      "predicted_class": "Cell",
+      "correct": false,
+      "calibrated_confidence": 0.56008,
+      "top2_class": "Vegetation",
+      "top2_prob": 0.40887,
+      "entropy_ratio": 0.3386,
+      "ensemble_disagreement": 0.5825,
+      "review_flag": true,
+      "review_reasons": [
+        "low calibrated confidence (0.56)",
+        "ensemble disagreement (0.58)"
+      ],
+      "severity": "medium",
+      "panel_file": "hirescam_panels\\Vegetation_9052.png",
+      "inference_ms": 83.97
+    }
+  ],
+  "per_model_hits_out_of_12": {
+    "efficientnet_b0": 8,
+    "densenet121": 9,
+    "mobilenet_v3_large": 9,
+    "resnet18": 6,
+    "resnet34": 7,
+    "compact_cnn": 8,
+    "ensemble": 9
+  },
+  "edge_case_tests": [
+    {
+      "case": "Corrupt / Non-image bytes",
+      "outcome": "REJECTED",
+      "detail": "Could not decode uploaded image: cannot identify image file <_io.BytesIO object at 0x00000215E4F23BF0>"
+    },
+    {
+      "case": "Blank uniform image (24x40)",
+      "outcome": "REJECTED",
+      "detail": "Image appears blank or nearly uniform (pixel std=0.00)."
+    },
+    {
+      "case": "Tiny image (8x8)",
+      "outcome": "REJECTED",
+      "detail": "Image resolution 8x8 is too small (minimum 16x16)."
+    },
+    {
+      "case": "Colorful RGB photo (400x300, non-thermal)",
+      "outcome": "WARNED_AND_FLAGGED",
+      "review_flag": true,
+      "warnings": [
+        "High color saturation detected (mean_sat=0.93). If this is a visible-light RGB photo or non-PV image rather than a grayscale/thermal module crop, results may be unreliable."
+      ],
+      "review_reasons": [
+        "ensemble disagreement (0.62)",
+        "input domain/resolution warning"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1818 @@
+{
+  "run_dir": "thermal\\model\\runs\\aspect_96x160_ch1",
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "test_samples": 2996,
+  "results": [
+    {
+      "name": "Ensemble(efficientnet_b0+densenet121+mobilenet_v3_large)",
+      "type": "soft_voting_ensemble",
+      "members": [
+        "efficientnet_b0",
+        "densenet121",
+        "mobilenet_v3_large"
+      ],
+      "ensemble_temperature": 0.825,
+      "test_ece_uncalibrated": 0.0515,
+      "cpu_inference_ms": 38.14,
+      "weights_size_mb": 59.04,
+      "test_acc": 0.85814,
+      "test_macro_f1": 0.74876,
+      "test_weighted_f1": 0.85536,
+      "test_ece": 0.01772,
+      "test_brier": 0.2116,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9452,
+          "recall": 0.9767,
+          "f1": 0.9607,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6949,
+          "recall": 0.727,
+          "f1": 0.7106,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.6037,
+          "recall": 0.513,
+          "f1": 0.5546,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.7949,
+          "recall": 0.6643,
+          "f1": 0.7237,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9688,
+          "recall": 0.9644,
+          "f1": 0.9666,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.9231,
+          "recall": 0.8889,
+          "f1": 0.9057,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.75,
+          "recall": 0.7297,
+          "f1": 0.7397,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.641,
+          "recall": 0.6757,
+          "f1": 0.6579,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.8505,
+          "recall": 0.7398,
+          "f1": 0.7913,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.7744,
+          "recall": 0.8089,
+          "f1": 0.7913,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.4615,
+          "recall": 0.4,
+          "f1": 0.4286,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.75,
+          "recall": 0.7592,
+          "f1": 0.7546,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1465,
+          3,
+          4,
+          1,
+          2,
+          1,
+          1,
+          2,
+          8,
+          11,
+          0,
+          2
+        ],
+        [
+          18,
+          205,
+          18,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          36
+        ],
+        [
+          4,
+          39,
+          99,
+          15,
+          1,
+          0,
+          0,
+          0,
+          2,
+          8,
+          5,
+          20
+        ],
+        [
+          1,
+          10,
+          25,
+          93,
+          0,
+          0,
+          1,
+          2,
+          1,
+          2,
+          3,
+          2
+        ],
+        [
+          4,
+          0,
+          1,
+          0,
+          217,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          24,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          27,
+          4,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          25,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          25,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          91,
+          2,
+          1,
+          1
+        ],
+        [
+          18,
+          5,
+          1,
+          1,
+          0,
+          0,
+          0,
+          3,
+          0,
+          127,
+          1,
+          1
+        ],
+        [
+          0,
+          8,
+          3,
+          5,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          9,
+          22,
+          13,
+          1,
+          1,
+          0,
+          0,
+          1,
+          3,
+          8,
+          1,
+          186
+        ]
+      ]
+    },
+    {
+      "name": "densenet121",
+      "type": "individual",
+      "temperature": 2.08379,
+      "test_ece_uncalibrated": 0.10711,
+      "cpu_inference_ms": 21.51,
+      "weights_size_mb": 27.13,
+      "param_count": 6959884,
+      "test_acc": 0.83445,
+      "test_macro_f1": 0.71572,
+      "test_weighted_f1": 0.83214,
+      "test_ece": 0.01523,
+      "test_brier": 0.24842,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9353,
+          "recall": 0.9633,
+          "f1": 0.9491,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6678,
+          "recall": 0.6844,
+          "f1": 0.676,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.5584,
+          "recall": 0.5699,
+          "f1": 0.5641,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.7368,
+          "recall": 0.6,
+          "f1": 0.6614,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9432,
+          "recall": 0.96,
+          "f1": 0.9515,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.7,
+          "recall": 0.5676,
+          "f1": 0.6269,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.6389,
+          "recall": 0.6216,
+          "f1": 0.6301,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.787,
+          "recall": 0.6911,
+          "f1": 0.7359,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.7301,
+          "recall": 0.758,
+          "f1": 0.7438,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.4583,
+          "recall": 0.3667,
+          "f1": 0.4074,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.7131,
+          "recall": 0.6898,
+          "f1": 0.7012,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1445,
+          4,
+          3,
+          3,
+          4,
+          0,
+          1,
+          1,
+          13,
+          18,
+          1,
+          7
+        ],
+        [
+          18,
+          193,
+          28,
+          2,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          36
+        ],
+        [
+          3,
+          33,
+          110,
+          16,
+          1,
+          0,
+          0,
+          0,
+          3,
+          5,
+          2,
+          20
+        ],
+        [
+          1,
+          16,
+          25,
+          84,
+          1,
+          0,
+          1,
+          2,
+          1,
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          0,
+          2,
+          0,
+          216,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          24,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          1,
+          1,
+          1,
+          0,
+          0,
+          21,
+          6,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          23,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          30,
+          2,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          85,
+          3,
+          1,
+          0
+        ],
+        [
+          20,
+          5,
+          4,
+          0,
+          1,
+          0,
+          0,
+          3,
+          1,
+          119,
+          2,
+          2
+        ],
+        [
+          0,
+          7,
+          6,
+          5,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          11,
+          0
+        ],
+        [
+          14,
+          28,
+          18,
+          3,
+          1,
+          0,
+          0,
+          0,
+          3,
+          9,
+          0,
+          169
+        ]
+      ]
+    },
+    {
+      "name": "resnet34",
+      "type": "individual",
+      "temperature": 2.0834,
+      "test_ece_uncalibrated": 0.10843,
+      "cpu_inference_ms": 14.13,
+      "weights_size_mb": 81.329,
+      "param_count": 21284556,
+      "test_acc": 0.82443,
+      "test_macro_f1": 0.70554,
+      "test_weighted_f1": 0.82487,
+      "test_ece": 0.01192,
+      "test_brier": 0.26121,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9497,
+          "recall": 0.932,
+          "f1": 0.9408,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6712,
+          "recall": 0.7021,
+          "f1": 0.6863,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.5635,
+          "recall": 0.5285,
+          "f1": 0.5455,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.705,
+          "recall": 0.7,
+          "f1": 0.7025,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9478,
+          "recall": 0.9689,
+          "f1": 0.9582,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.9259,
+          "recall": 0.9259,
+          "f1": 0.9259,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.65,
+          "recall": 0.7027,
+          "f1": 0.6753,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.5278,
+          "recall": 0.5135,
+          "f1": 0.5205,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.7364,
+          "recall": 0.6585,
+          "f1": 0.6953,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.6281,
+          "recall": 0.7962,
+          "f1": 0.7022,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.4444,
+          "recall": 0.4,
+          "f1": 0.4211,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.7,
+          "recall": 0.6857,
+          "f1": 0.6928,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1398,
+          14,
+          3,
+          0,
+          5,
+          1,
+          3,
+          7,
+          22,
+          32,
+          0,
+          15
+        ],
+        [
+          9,
+          198,
+          33,
+          4,
+          1,
+          0,
+          0,
+          0,
+          1,
+          6,
+          0,
+          30
+        ],
+        [
+          3,
+          31,
+          102,
+          22,
+          2,
+          0,
+          0,
+          1,
+          2,
+          6,
+          2,
+          22
+        ],
+        [
+          0,
+          9,
+          18,
+          98,
+          0,
+          0,
+          1,
+          2,
+          0,
+          6,
+          3,
+          3
+        ],
+        [
+          4,
+          0,
+          0,
+          0,
+          218,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          1,
+          0,
+          26,
+          3,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          8,
+          19,
+          0,
+          3,
+          4,
+          0
+        ],
+        [
+          31,
+          2,
+          1,
+          2,
+          1,
+          0,
+          1,
+          1,
+          81,
+          2,
+          0,
+          1
+        ],
+        [
+          16,
+          7,
+          2,
+          1,
+          0,
+          0,
+          1,
+          2,
+          1,
+          125,
+          1,
+          1
+        ],
+        [
+          0,
+          6,
+          4,
+          5,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2,
+          12,
+          0
+        ],
+        [
+          6,
+          27,
+          18,
+          6,
+          0,
+          0,
+          0,
+          0,
+          2,
+          14,
+          4,
+          168
+        ]
+      ]
+    },
+    {
+      "name": "mobilenet_v3_large",
+      "type": "individual",
+      "temperature": 2.96148,
+      "test_ece_uncalibrated": 0.1244,
+      "cpu_inference_ms": 7.9,
+      "weights_size_mb": 16.284,
+      "param_count": 4217116,
+      "test_acc": 0.83111,
+      "test_macro_f1": 0.70444,
+      "test_weighted_f1": 0.82955,
+      "test_ece": 0.01865,
+      "test_brier": 0.25086,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9385,
+          "recall": 0.956,
+          "f1": 0.9472,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6349,
+          "recall": 0.6844,
+          "f1": 0.6587,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.5698,
+          "recall": 0.5285,
+          "f1": 0.5484,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.8165,
+          "recall": 0.6357,
+          "f1": 0.7149,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9596,
+          "recall": 0.9511,
+          "f1": 0.9554,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.8571,
+          "recall": 0.8889,
+          "f1": 0.8727,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.5897,
+          "recall": 0.6216,
+          "f1": 0.6053,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.575,
+          "recall": 0.6216,
+          "f1": 0.5974,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.81,
+          "recall": 0.6585,
+          "f1": 0.7265,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.7126,
+          "recall": 0.7898,
+          "f1": 0.7492,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.4348,
+          "recall": 0.3333,
+          "f1": 0.3774,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.6948,
+          "recall": 0.7061,
+          "f1": 0.7004,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1434,
+          9,
+          6,
+          0,
+          4,
+          2,
+          5,
+          1,
+          16,
+          19,
+          0,
+          4
+        ],
+        [
+          15,
+          193,
+          21,
+          3,
+          0,
+          0,
+          1,
+          0,
+          1,
+          4,
+          2,
+          42
+        ],
+        [
+          5,
+          41,
+          102,
+          10,
+          1,
+          0,
+          1,
+          0,
+          0,
+          6,
+          5,
+          22
+        ],
+        [
+          4,
+          11,
+          20,
+          89,
+          0,
+          0,
+          0,
+          2,
+          1,
+          5,
+          2,
+          6
+        ],
+        [
+          4,
+          1,
+          1,
+          0,
+          214,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          2,
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          1,
+          1,
+          0,
+          0,
+          0,
+          23,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          8,
+          23,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          31,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          81,
+          4,
+          1,
+          0
+        ],
+        [
+          19,
+          5,
+          1,
+          1,
+          0,
+          0,
+          0,
+          5,
+          0,
+          124,
+          1,
+          1
+        ],
+        [
+          0,
+          5,
+          6,
+          5,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          10,
+          1
+        ],
+        [
+          9,
+          31,
+          20,
+          1,
+          2,
+          0,
+          0,
+          1,
+          1,
+          7,
+          0,
+          173
+        ]
+      ]
+    },
+    {
+      "name": "efficientnet_b0",
+      "type": "individual",
+      "temperature": 2.15855,
+      "test_ece_uncalibrated": 0.10845,
+      "cpu_inference_ms": 8.73,
+      "weights_size_mb": 15.63,
+      "param_count": 4022344,
+      "test_acc": 0.83411,
+      "test_macro_f1": 0.7044,
+      "test_weighted_f1": 0.83248,
+      "test_ece": 0.01648,
+      "test_brier": 0.2455,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9421,
+          "recall": 0.954,
+          "f1": 0.948,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6598,
+          "recall": 0.6809,
+          "f1": 0.6702,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.5988,
+          "recall": 0.5026,
+          "f1": 0.5465,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.7317,
+          "recall": 0.6429,
+          "f1": 0.6844,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9685,
+          "recall": 0.9556,
+          "f1": 0.962,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.8571,
+          "recall": 0.8889,
+          "f1": 0.8727,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.6154,
+          "recall": 0.6486,
+          "f1": 0.6316,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.5319,
+          "recall": 0.6757,
+          "f1": 0.5952,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.7188,
+          "recall": 0.748,
+          "f1": 0.7331,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.7593,
+          "recall": 0.7834,
+          "f1": 0.7712,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.3462,
+          "recall": 0.3,
+          "f1": 0.3214,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.7108,
+          "recall": 0.7224,
+          "f1": 0.7166,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1431,
+          6,
+          2,
+          1,
+          3,
+          2,
+          2,
+          8,
+          24,
+          14,
+          1,
+          6
+        ],
+        [
+          15,
+          192,
+          23,
+          7,
+          0,
+          0,
+          0,
+          0,
+          4,
+          2,
+          3,
+          36
+        ],
+        [
+          4,
+          41,
+          97,
+          13,
+          1,
+          0,
+          0,
+          0,
+          3,
+          10,
+          3,
+          21
+        ],
+        [
+          0,
+          12,
+          20,
+          90,
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          6,
+          6
+        ],
+        [
+          5,
+          1,
+          0,
+          0,
+          215,
+          1,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          24,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          1,
+          0,
+          0,
+          0,
+          0,
+          24,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          25,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          24,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          92,
+          0,
+          1,
+          2
+        ],
+        [
+          20,
+          5,
+          2,
+          1,
+          0,
+          0,
+          2,
+          2,
+          0,
+          123,
+          1,
+          1
+        ],
+        [
+          0,
+          8,
+          4,
+          6,
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          12,
+          25,
+          13,
+          5,
+          0,
+          0,
+          0,
+          2,
+          3,
+          7,
+          1,
+          177
+        ]
+      ]
+    },
+    {
+      "name": "resnet18",
+      "type": "individual",
+      "temperature": 1.98538,
+      "test_ece_uncalibrated": 0.10389,
+      "cpu_inference_ms": 7.37,
+      "weights_size_mb": 42.711,
+      "param_count": 11176396,
+      "test_acc": 0.82877,
+      "test_macro_f1": 0.69889,
+      "test_weighted_f1": 0.82661,
+      "test_ece": 0.01309,
+      "test_brier": 0.24696,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.9391,
+          "recall": 0.9553,
+          "f1": 0.9471,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.6481,
+          "recall": 0.6596,
+          "f1": 0.6538,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.5291,
+          "recall": 0.5181,
+          "f1": 0.5236,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.7561,
+          "recall": 0.6643,
+          "f1": 0.7072,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9649,
+          "recall": 0.9778,
+          "f1": 0.9713,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.9615,
+          "recall": 0.9259,
+          "f1": 0.9434,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.6562,
+          "recall": 0.5676,
+          "f1": 0.6087,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.5455,
+          "recall": 0.6486,
+          "f1": 0.5926,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.688,
+          "recall": 0.6992,
+          "f1": 0.6935,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.7353,
+          "recall": 0.7962,
+          "f1": 0.7645,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.3889,
+          "recall": 0.2333,
+          "f1": 0.2917,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.7149,
+          "recall": 0.6653,
+          "f1": 0.6892,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1433,
+          3,
+          3,
+          2,
+          1,
+          0,
+          0,
+          4,
+          30,
+          17,
+          0,
+          7
+        ],
+        [
+          22,
+          186,
+          33,
+          4,
+          1,
+          0,
+          0,
+          0,
+          1,
+          2,
+          1,
+          32
+        ],
+        [
+          5,
+          38,
+          100,
+          16,
+          2,
+          0,
+          1,
+          1,
+          1,
+          10,
+          2,
+          17
+        ],
+        [
+          1,
+          11,
+          23,
+          93,
+          0,
+          0,
+          1,
+          3,
+          0,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          220,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          25,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          1,
+          0,
+          2,
+          0,
+          21,
+          6,
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          7,
+          24,
+          0,
+          1,
+          2,
+          0
+        ],
+        [
+          27,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          1,
+          86,
+          2,
+          1,
+          1
+        ],
+        [
+          19,
+          5,
+          1,
+          1,
+          0,
+          0,
+          0,
+          3,
+          1,
+          125,
+          0,
+          2
+        ],
+        [
+          0,
+          5,
+          6,
+          5,
+          0,
+          0,
+          2,
+          2,
+          0,
+          2,
+          7,
+          1
+        ],
+        [
+          12,
+          35,
+          20,
+          2,
+          0,
+          0,
+          0,
+          0,
+          3,
+          8,
+          2,
+          163
+        ]
+      ]
+    },
+    {
+      "name": "compact_cnn",
+      "type": "individual",
+      "temperature": 0.78998,
+      "test_ece_uncalibrated": 0.09425,
+      "cpu_inference_ms": 5.68,
+      "weights_size_mb": 2.373,
+      "param_count": 616748,
+      "test_acc": 0.68391,
+      "test_macro_f1": 0.53036,
+      "test_weighted_f1": 0.69606,
+      "test_ece": 0.04039,
+      "test_brier": 0.43948,
+      "per_class": {
+        "No-Anomaly": {
+          "precision": 0.8852,
+          "recall": 0.802,
+          "f1": 0.8416,
+          "support": 1500
+        },
+        "Cell": {
+          "precision": 0.4947,
+          "recall": 0.4965,
+          "f1": 0.4956,
+          "support": 282
+        },
+        "Cell-Multi": {
+          "precision": 0.475,
+          "recall": 0.3938,
+          "f1": 0.4306,
+          "support": 193
+        },
+        "Cracking": {
+          "precision": 0.6721,
+          "recall": 0.5857,
+          "f1": 0.626,
+          "support": 140
+        },
+        "Diode": {
+          "precision": 0.9552,
+          "recall": 0.8533,
+          "f1": 0.9014,
+          "support": 225
+        },
+        "Diode-Multi": {
+          "precision": 0.5946,
+          "recall": 0.8148,
+          "f1": 0.6875,
+          "support": 27
+        },
+        "Hot-Spot": {
+          "precision": 0.2133,
+          "recall": 0.4324,
+          "f1": 0.2857,
+          "support": 37
+        },
+        "Hot-Spot-Multi": {
+          "precision": 0.371,
+          "recall": 0.6216,
+          "f1": 0.4646,
+          "support": 37
+        },
+        "Offline-Module": {
+          "precision": 0.3061,
+          "recall": 0.4878,
+          "f1": 0.3762,
+          "support": 123
+        },
+        "Shadowing": {
+          "precision": 0.4762,
+          "recall": 0.5096,
+          "f1": 0.4923,
+          "support": 157
+        },
+        "Soiling": {
+          "precision": 0.2059,
+          "recall": 0.2333,
+          "f1": 0.2188,
+          "support": 30
+        },
+        "Vegetation": {
+          "precision": 0.495,
+          "recall": 0.6041,
+          "f1": 0.5441,
+          "support": 245
+        }
+      },
+      "confusion_matrix": [
+        [
+          1203,
+          32,
+          13,
+          1,
+          6,
+          5,
+          28,
+          12,
+          108,
+          55,
+          0,
+          37
+        ],
+        [
+          25,
+          140,
+          24,
+          1,
+          0,
+          2,
+          6,
+          0,
+          7,
+          12,
+          6,
+          59
+        ],
+        [
+          6,
+          46,
+          76,
+          22,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5,
+          5,
+          27
+        ],
+        [
+          0,
+          7,
+          27,
+          82,
+          0,
+          0,
+          0,
+          9,
+          0,
+          2,
+          5,
+          8
+        ],
+        [
+          14,
+          1,
+          1,
+          0,
+          192,
+          5,
+          3,
+          0,
+          7,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          2,
+          22,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          3,
+          0,
+          0,
+          0,
+          0,
+          16,
+          6,
+          2,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          9,
+          23,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          39,
+          11,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          60,
+          3,
+          1,
+          7
+        ],
+        [
+          39,
+          5,
+          4,
+          4,
+          0,
+          2,
+          9,
+          7,
+          3,
+          80,
+          0,
+          4
+        ],
+        [
+          0,
+          6,
+          3,
+          5,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          7,
+          7
+        ],
+        [
+          23,
+          30,
+          12,
+          7,
+          0,
+          0,
+          1,
+          3,
+          4,
+          7,
+          10,
+          148
+        ]
+      ]
+    }
+  ]
+}

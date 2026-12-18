@@ -1,0 +1,34 @@
+{
+  "model_name": "compact_cnn",
+  "pretrained": false,
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "dropout": 0.25,
+  "norm_mean": [
+    0.619383
+  ],
+  "norm_std": [
+    0.154371
+  ],
+  "class_names": [
+    "No-Anomaly",
+    "Cell",
+    "Cell-Multi",
+    "Cracking",
+    "Diode",
+    "Diode-Multi",
+    "Hot-Spot",
+    "Hot-Spot-Multi",
+    "Offline-Module",
+    "Shadowing",
+    "Soiling",
+    "Vegetation"
+  ],
+  "seed": 42,
+  "best_epoch": 30,
+  "best_val_macro_f1": 0.54473,
+  "best_val_acc": 0.68658,
+  "param_count": 616748,
+  "weights_size_mb": 2.373,
+  "train_seconds": 760.22
+}

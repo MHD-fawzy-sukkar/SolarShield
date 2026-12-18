@@ -1,0 +1,206 @@
+[
+  {
+    "model_name": "efficientnet_b0",
+    "pretrained": true,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 25,
+    "best_val_macro_f1": 0.73718,
+    "best_val_acc": 0.85013,
+    "param_count": 4022344,
+    "weights_size_mb": 15.63,
+    "train_seconds": 895.9
+  },
+  {
+    "model_name": "densenet121",
+    "pretrained": true,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 34,
+    "best_val_macro_f1": 0.73029,
+    "best_val_acc": 0.8498,
+    "param_count": 6959884,
+    "weights_size_mb": 27.13,
+    "train_seconds": 1294.74
+  },
+  {
+    "model_name": "mobilenet_v3_large",
+    "pretrained": true,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 31,
+    "best_val_macro_f1": 0.72535,
+    "best_val_acc": 0.84312,
+    "param_count": 4217116,
+    "weights_size_mb": 16.284,
+    "train_seconds": 632.11
+  },
+  {
+    "model_name": "resnet18",
+    "pretrained": true,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 32,
+    "best_val_macro_f1": 0.71487,
+    "best_val_acc": 0.83945,
+    "param_count": 11176396,
+    "weights_size_mb": 42.711,
+    "train_seconds": 540.0
+  },
+  {
+    "model_name": "resnet34",
+    "pretrained": true,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 34,
+    "best_val_macro_f1": 0.71103,
+    "best_val_acc": 0.83879,
+    "param_count": 21284556,
+    "weights_size_mb": 81.329,
+    "train_seconds": 1013.09
+  },
+  {
+    "model_name": "compact_cnn",
+    "pretrained": false,
+    "input_mode": "aspect_96x160",
+    "in_channels": 1,
+    "dropout": 0.25,
+    "norm_mean": [
+      0.619383
+    ],
+    "norm_std": [
+      0.154371
+    ],
+    "class_names": [
+      "No-Anomaly",
+      "Cell",
+      "Cell-Multi",
+      "Cracking",
+      "Diode",
+      "Diode-Multi",
+      "Hot-Spot",
+      "Hot-Spot-Multi",
+      "Offline-Module",
+      "Shadowing",
+      "Soiling",
+      "Vegetation"
+    ],
+    "seed": 42,
+    "best_epoch": 30,
+    "best_val_macro_f1": 0.54473,
+    "best_val_acc": 0.68658,
+    "param_count": 616748,
+    "weights_size_mb": 2.373,
+    "train_seconds": 760.22
+  }
+]

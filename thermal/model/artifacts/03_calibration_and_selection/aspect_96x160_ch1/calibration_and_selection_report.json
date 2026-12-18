@@ -1,0 +1,440 @@
+{
+  "run_dir": "thermal\\model\\runs\\aspect_96x160_ch1",
+  "input_mode": "aspect_96x160",
+  "in_channels": 1,
+  "best_single_model": "efficientnet_b0",
+  "best_ensemble": {
+    "members": [
+      "efficientnet_b0",
+      "densenet121",
+      "mobilenet_v3_large"
+    ],
+    "ensemble_temperature": 0.825,
+    "val_macro_f1": 0.75672,
+    "val_acc": 0.86883,
+    "val_ece_before_ens_temp": 0.05168,
+    "val_ece": 0.0165,
+    "val_brier": 0.1977,
+    "total_cpu_inference_ms": 38.14,
+    "total_size_mb": 59.04
+  },
+  "selected_for_deployment": {
+    "mode": "soft_voting_ensemble",
+    "models": [
+      "efficientnet_b0",
+      "densenet121",
+      "mobilenet_v3_large"
+    ]
+  },
+  "individual_models": [
+    {
+      "model_name": "efficientnet_b0",
+      "pretrained": true,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 25,
+      "best_val_macro_f1": 0.73718,
+      "best_val_acc": 0.85013,
+      "param_count": 4022344,
+      "weights_size_mb": 15.63,
+      "train_seconds": 895.9,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\efficientnet_b0\\best_weights.pt",
+      "temperature": 2.15855,
+      "val_acc": 0.85013,
+      "val_macro_f1": 0.73718,
+      "val_ece_before": 0.09232,
+      "val_ece_after": 0.02775,
+      "val_brier_before": 0.25437,
+      "val_brier_after": 0.23677,
+      "cpu_inference_ms": 8.73
+    },
+    {
+      "model_name": "densenet121",
+      "pretrained": true,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 34,
+      "best_val_macro_f1": 0.73029,
+      "best_val_acc": 0.8498,
+      "param_count": 6959884,
+      "weights_size_mb": 27.13,
+      "train_seconds": 1294.74,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\densenet121\\best_weights.pt",
+      "temperature": 2.08379,
+      "val_acc": 0.8498,
+      "val_macro_f1": 0.73029,
+      "val_ece_before": 0.09188,
+      "val_ece_after": 0.01295,
+      "val_brier_before": 0.24661,
+      "val_brier_after": 0.22776,
+      "cpu_inference_ms": 21.51
+    },
+    {
+      "model_name": "mobilenet_v3_large",
+      "pretrained": true,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 31,
+      "best_val_macro_f1": 0.72535,
+      "best_val_acc": 0.84312,
+      "param_count": 4217116,
+      "weights_size_mb": 16.284,
+      "train_seconds": 632.11,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\mobilenet_v3_large\\best_weights.pt",
+      "temperature": 2.96148,
+      "val_acc": 0.84312,
+      "val_macro_f1": 0.72535,
+      "val_ece_before": 0.11408,
+      "val_ece_after": 0.01875,
+      "val_brier_before": 0.27287,
+      "val_brier_after": 0.24078,
+      "cpu_inference_ms": 7.9
+    },
+    {
+      "model_name": "resnet18",
+      "pretrained": true,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 32,
+      "best_val_macro_f1": 0.71487,
+      "best_val_acc": 0.83945,
+      "param_count": 11176396,
+      "weights_size_mb": 42.711,
+      "train_seconds": 540.0,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\resnet18\\best_weights.pt",
+      "temperature": 1.98538,
+      "val_acc": 0.83945,
+      "val_macro_f1": 0.71487,
+      "val_ece_before": 0.09453,
+      "val_ece_after": 0.01192,
+      "val_brier_before": 0.25729,
+      "val_brier_after": 0.23577,
+      "cpu_inference_ms": 7.37
+    },
+    {
+      "model_name": "resnet34",
+      "pretrained": true,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 34,
+      "best_val_macro_f1": 0.71103,
+      "best_val_acc": 0.83879,
+      "param_count": 21284556,
+      "weights_size_mb": 81.329,
+      "train_seconds": 1013.09,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\resnet34\\best_weights.pt",
+      "temperature": 2.0834,
+      "val_acc": 0.83879,
+      "val_macro_f1": 0.71103,
+      "val_ece_before": 0.09131,
+      "val_ece_after": 0.02544,
+      "val_brier_before": 0.25868,
+      "val_brier_after": 0.24231,
+      "cpu_inference_ms": 14.13
+    },
+    {
+      "model_name": "compact_cnn",
+      "pretrained": false,
+      "input_mode": "aspect_96x160",
+      "in_channels": 1,
+      "dropout": 0.25,
+      "norm_mean": [
+        0.619383
+      ],
+      "norm_std": [
+        0.154371
+      ],
+      "class_names": [
+        "No-Anomaly",
+        "Cell",
+        "Cell-Multi",
+        "Cracking",
+        "Diode",
+        "Diode-Multi",
+        "Hot-Spot",
+        "Hot-Spot-Multi",
+        "Offline-Module",
+        "Shadowing",
+        "Soiling",
+        "Vegetation"
+      ],
+      "seed": 42,
+      "best_epoch": 30,
+      "best_val_macro_f1": 0.54473,
+      "best_val_acc": 0.68658,
+      "param_count": 616748,
+      "weights_size_mb": 2.373,
+      "train_seconds": 760.22,
+      "weights_path": "thermal\\model\\runs\\aspect_96x160_ch1\\compact_cnn\\best_weights.pt",
+      "temperature": 0.78998,
+      "val_acc": 0.68658,
+      "val_macro_f1": 0.54473,
+      "val_ece_before": 0.09819,
+      "val_ece_after": 0.03332,
+      "val_brier_before": 0.45313,
+      "val_brier_after": 0.44011,
+      "cpu_inference_ms": 5.68
+    }
+  ],
+  "top_ensembles": [
+    {
+      "members": [
+        "efficientnet_b0",
+        "densenet121",
+        "mobilenet_v3_large"
+      ],
+      "ensemble_temperature": 0.825,
+      "val_macro_f1": 0.75672,
+      "val_acc": 0.86883,
+      "val_ece_before_ens_temp": 0.05168,
+      "val_ece": 0.0165,
+      "val_brier": 0.1977,
+      "total_cpu_inference_ms": 38.14,
+      "total_size_mb": 59.04
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "mobilenet_v3_large",
+        "resnet18"
+      ],
+      "ensemble_temperature": 0.81587,
+      "val_macro_f1": 0.75625,
+      "val_acc": 0.86749,
+      "val_ece_before_ens_temp": 0.05323,
+      "val_ece": 0.0073,
+      "val_brier": 0.19855,
+      "total_cpu_inference_ms": 24.0,
+      "total_size_mb": 74.62
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "mobilenet_v3_large",
+        "resnet34"
+      ],
+      "ensemble_temperature": 0.80841,
+      "val_macro_f1": 0.75464,
+      "val_acc": 0.86782,
+      "val_ece_before_ens_temp": 0.05822,
+      "val_ece": 0.01353,
+      "val_brier": 0.19923,
+      "total_cpu_inference_ms": 30.76,
+      "total_size_mb": 113.24
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "resnet18",
+        "resnet34"
+      ],
+      "ensemble_temperature": 0.81109,
+      "val_macro_f1": 0.75218,
+      "val_acc": 0.86649,
+      "val_ece_before_ens_temp": 0.05575,
+      "val_ece": 0.01664,
+      "val_brier": 0.19855,
+      "total_cpu_inference_ms": 30.23,
+      "total_size_mb": 139.67
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "densenet121",
+        "resnet18"
+      ],
+      "ensemble_temperature": 0.82319,
+      "val_macro_f1": 0.75218,
+      "val_acc": 0.86615,
+      "val_ece_before_ens_temp": 0.05155,
+      "val_ece": 0.01378,
+      "val_brier": 0.19564,
+      "total_cpu_inference_ms": 37.61,
+      "total_size_mb": 85.47
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "densenet121",
+        "resnet34"
+      ],
+      "ensemble_temperature": 0.81338,
+      "val_macro_f1": 0.74902,
+      "val_acc": 0.86649,
+      "val_ece_before_ens_temp": 0.05328,
+      "val_ece": 0.01319,
+      "val_brier": 0.19564,
+      "total_cpu_inference_ms": 44.37,
+      "total_size_mb": 124.09
+    },
+    {
+      "members": [
+        "densenet121",
+        "resnet34",
+        "compact_cnn"
+      ],
+      "ensemble_temperature": 0.68066,
+      "val_macro_f1": 0.74887,
+      "val_acc": 0.86282,
+      "val_ece_before_ens_temp": 0.12455,
+      "val_ece": 0.01974,
+      "val_brier": 0.21299,
+      "total_cpu_inference_ms": 41.32,
+      "total_size_mb": 110.83
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "resnet18"
+      ],
+      "ensemble_temperature": 0.85358,
+      "val_macro_f1": 0.74852,
+      "val_acc": 0.86415,
+      "val_ece_before_ens_temp": 0.0457,
+      "val_ece": 0.01799,
+      "val_brier": 0.20507,
+      "total_cpu_inference_ms": 16.1,
+      "total_size_mb": 58.34
+    },
+    {
+      "members": [
+        "mobilenet_v3_large",
+        "resnet18",
+        "resnet34"
+      ],
+      "ensemble_temperature": 0.81935,
+      "val_macro_f1": 0.74713,
+      "val_acc": 0.86515,
+      "val_ece_before_ens_temp": 0.05374,
+      "val_ece": 0.01333,
+      "val_brier": 0.20213,
+      "total_cpu_inference_ms": 29.4,
+      "total_size_mb": 140.32
+    },
+    {
+      "members": [
+        "densenet121",
+        "mobilenet_v3_large",
+        "compact_cnn"
+      ],
+      "ensemble_temperature": 0.68437,
+      "val_macro_f1": 0.74709,
+      "val_acc": 0.86115,
+      "val_ece_before_ens_temp": 0.11938,
+      "val_ece": 0.01888,
+      "val_brier": 0.21449,
+      "total_cpu_inference_ms": 35.09,
+      "total_size_mb": 45.79
+    }
+  ]
+}
