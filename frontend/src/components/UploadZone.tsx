@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   FileImage,
@@ -9,8 +9,21 @@ import {
 } from "lucide-react";
 import type { SampleItem } from "../types/inspection";
 
+export function imageHint(mode: "thermal" | "el", width: number, height: number) {
+  const ratio = width / height;
+  if (mode === "thermal" && (ratio < 0.45 || ratio > 0.8)) {
+    return "Check the image type. Thermal expects a portrait infrared module crop. For a square EL cell, choose EL Cell Inspection.";
+  }
+  if (mode === "el" && (ratio < 0.7 || ratio > 1.4 || Math.min(width, height) < 32)) {
+    return "Check the image type. EL expects a single square cell. For an infrared module, choose Thermal Inspection.";
+  }
+  return "";
+}
+
 interface UploadZoneProps {
   title: string;
+  mode: "thermal" | "el";
+  onFileChange: () => void;
   specLines: string[];
   accept?: string;
   disabled?: boolean;
@@ -27,6 +40,8 @@ interface UploadZoneProps {
 
 export function UploadZone({
   title,
+  mode,
+  onFileChange,
   specLines,
   accept = "image/jpeg,image/png,image/bmp,image/tiff,image/webp",
   disabled = false,
@@ -46,20 +61,22 @@ export function UploadZone({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null);
 
-  const pickFile = (file: File | undefined) => {
-    if (!file) return;
+  const hint = imgDims && imageHint(mode, imgDims.w, imgDims.h);
+  useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  const pickFile = (file: File | undefined) => {
+    if (!file || loading) return;
+    onFileChange();
     const url = URL.createObjectURL(file);
     setSelectedFile(file);
     setPreviewUrl(url);
     setImgDims(null);
-    const probe = new Image();
-    probe.onload = () => setImgDims({ w: probe.naturalWidth, h: probe.naturalHeight });
-    probe.src = url;
   };
 
   const clearFile = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    onFileChange();
     setSelectedFile(null);
     setPreviewUrl(null);
     setImgDims(null);
@@ -123,7 +140,7 @@ export function UploadZone({
                 </span>
               </p>
               <p className="text-[12px] text-slate-500 mt-1">
-                JPEG, PNG, BMP, or TIFF · Aspect ratio preserved automatically
+                JPEG, PNG, BMP, TIFF or WebP
               </p>
             </div>
           ) : (
@@ -131,6 +148,8 @@ export function UploadZone({
               <div className="w-20 h-24 rounded bg-slate-900 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                 {previewUrl ? (
                   <img
+                    key={previewUrl}
+                    onLoad={({ currentTarget }) => setImgDims({ w: currentTarget.naturalWidth, h: currentTarget.naturalHeight })}
                     src={previewUrl}
                     alt="Selected preview"
                     className="w-full h-full object-contain"
@@ -151,6 +170,7 @@ export function UploadZone({
                       clearFile();
                     }}
                     className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                    disabled={loading}
                     aria-label="Remove selected file"
                   >
                     <X className="w-4 h-4" />
@@ -170,6 +190,7 @@ export function UploadZone({
                     e.stopPropagation();
                     inputRef.current?.click();
                   }}
+                  disabled={loading}
                   className="mt-2.5 text-[12px] font-medium text-slate-600 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
                 >
                   Choose a different file
@@ -178,6 +199,12 @@ export function UploadZone({
             </div>
           )}
         </div>
+
+        {hint && (
+          <p role="status" className="mt-3 rounded-md bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+            {hint} You can still run the inspection.
+          </p>
+        )}
 
         {/* Options & Primary CTA */}
         <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -225,7 +252,7 @@ export function UploadZone({
           >
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold">Input Rejected: </span>
+              <span className="font-semibold">Inspection failed: </span>
               {error}
             </div>
           </div>
@@ -253,10 +280,10 @@ export function UploadZone({
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-[13px] font-semibold text-slate-900">
-                Held-Out Verification Samples
+                Try a sample
               </h3>
               <p className="text-[12px] text-slate-500 mt-0.5">
-                Test unseen images from the held-out split or verify the out-of-domain gate.
+                Select an example to run the model and save the result.
               </p>
             </div>
           </div>
@@ -270,7 +297,7 @@ export function UploadZone({
                   key={s.sample_id}
                   type="button"
                   disabled={disabled || loading}
-                  onClick={() => onRunSample(s.sample_id)}
+                  onClick={() => { clearFile(); onRunSample(s.sample_id); }}
                   className={`text-left p-2.5 rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
                     isOod
                       ? "border-amber-200 bg-amber-50/40 hover:bg-amber-50"

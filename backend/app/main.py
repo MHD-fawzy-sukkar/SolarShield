@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+import csv
 import json
 from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
-from sqlalchemy import desc
+from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
 
 from .database import IS_SQLITE, InspectionRecord, get_db, init_db
@@ -23,6 +24,7 @@ from .schemas import (
     SampleItemResponse,
 )
 from .services import (
+    REPO_ROOT,
     encode_preview_png_base64,
     get_el_predictor,
     get_thermal_predictor,
@@ -218,6 +220,16 @@ async def inspect_el(
     return _record_to_detail(rec)
 
 
+@app.get("/api/v1/samples/el/{sample_id}/image")
+def get_el_sample_image(sample_id: str):
+    if sample_id not in {"0421", "1566"}:
+        raise HTTPException(status_code=404, detail="Unknown EL sample.")
+    image = REPO_ROOT / "elpv-dataset/src/elpv_dataset/data/images" / f"cell{sample_id}.png"
+    if not image.is_file():
+        raise HTTPException(status_code=404, detail="EL sample unavailable locally.")
+    return Response(content=image.read_bytes(), media_type="image/png")
+
+
 @app.get("/api/v1/samples/thermal", response_model=list[SampleItemResponse])
 def get_samples() -> list[dict[str, str]]:
     return list_thermal_samples()
@@ -263,6 +275,14 @@ def get_sample_image(sample_id: str):
     except (KeyError, FileNotFoundError) as err:
         raise HTTPException(status_code=404, detail=str(err)) from err
     return Response(content=raw_bytes, media_type=media)
+
+
+@app.get("/api/v1/inspections/summary")
+def inspection_summary(db: Session = Depends(get_db)):
+    counts = db.query(InspectionRecord.inspection_mode, func.count(InspectionRecord.id)).group_by(
+        InspectionRecord.inspection_mode
+    ).all()
+    return dict(counts)
 
 
 @app.get("/api/v1/inspections", response_model=list[InspectionSummaryResponse])
@@ -356,6 +376,19 @@ def generate_inspection_note_endpoint(
     db.commit()
     db.refresh(rec)
     return _record_to_detail(rec)
+
+
+@app.get("/api/v1/benchmarks/el")
+def get_el_benchmarks():
+    report = REPO_ROOT / "el/testing/EL_Final/final_evaluation.json"
+    if not report.is_file():
+        raise HTTPException(status_code=404, detail="EL evaluation report unavailable.")
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    comparison = REPO_ROOT / "el/models/model5/artifacts/cv_comparison.csv"
+    if comparison.is_file():
+        with comparison.open(encoding="utf-8", newline="") as rows:
+            payload["development_comparison"] = list(csv.DictReader(rows))
+    return payload
 
 
 @app.get("/api/v1/benchmarks/thermal")

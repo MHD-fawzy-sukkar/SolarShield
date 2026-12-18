@@ -12,6 +12,13 @@
 !frontend/vite.config.ts
 !frontend/nginx.conf
 !el/
+!el/models/
+!el/models/model5/
+!el/models/model5/artifacts/
+!el/models/model5/artifacts/cv_comparison.csv
+!el/testing/
+!el/testing/EL_Final/
+!el/testing/EL_Final/final_evaluation.json
 !el/model/
 !el/model/*.py
 !el/model/artifacts/

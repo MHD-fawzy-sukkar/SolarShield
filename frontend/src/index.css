@@ -35,3 +35,57 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+.inspection-illustration {
+  position: relative;
+  display: grid;
+  height: 196px;
+  place-items: center;
+  background-color: #101c32;
+  background-image: linear-gradient(#8ba8c012 1px, transparent 1px),
+    linear-gradient(90deg, #8ba8c012 1px, transparent 1px),
+    radial-gradient(ellipse at center, #294360, transparent 74%);
+  background-size: 24px 24px, 24px 24px, auto;
+}
+.scan-target {
+  position: relative;
+  height: 126px;
+  width: 126px;
+  box-shadow: 0 0 28px #8bb6ee30;
+}
+.thermal .scan-target {
+  width: 78px;
+  border: 2px solid #ffce9b;
+  background:
+    repeating-linear-gradient(90deg, #1b183988 0 1px, transparent 1px 16.6667%),
+    repeating-linear-gradient(#1b183988 0 1px, transparent 1px 10%),
+    radial-gradient(ellipse at 58% 35%, #fff6a0 4%, #ff9029 10%, #e84b39 19%, transparent 39%),
+    linear-gradient(115deg, #441f75, #ab3470, #702e89 65%, #292267);
+}
+.el .scan-target {
+  clip-path: polygon(13% 0,87% 0,100% 13%,100% 87%,87% 100%,13% 100%,0 87%,0 13%);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, #29374b 20px 22px, transparent 23px 42px),
+    repeating-linear-gradient(90deg, #23304933 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 73% 40%, #485873, transparent 40%),
+    linear-gradient(125deg, #8696af, #dee8f6, #74879e);
+}
+.scan-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #fff 8px, transparent 8px calc(100% - 8px), white 0) 0 50% / 100% 1px no-repeat;
+}
+.overview-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  font-weight: 500;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+.overview-link:hover { border-color: #94a3b8; }

@@ -7,6 +7,7 @@ import {
 import { Sidebar } from "./components/Sidebar";
 import { BenchmarksPage } from "./pages/BenchmarksPage";
 import { ElInspectPage } from "./pages/ElInspectPage";
+import { OverviewPage } from "./pages/OverviewPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { ThermalInspectPage } from "./pages/ThermalInspectPage";
 import type { GenAIConfig, HealthStatus, NavSection } from "./types/inspection";
@@ -37,7 +38,7 @@ function loadSessionGenAIConfig(): GenAIConfig {
 }
 
 export function App() {
-  const [active, setActive] = useState<NavSection>("thermal");
+  const [active, setActive] = useState<NavSection>("overview");
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [genaiConfig, setGenaiConfig] = useState<GenAIConfig>(loadSessionGenAIConfig);
   const [genaiModalOpen, setGenaiModalOpen] = useState(false);
@@ -84,6 +85,7 @@ export function App() {
       />
 
       <main className="flex-1 min-w-0 px-5 sm:px-8 py-6 max-w-[1440px]">
+        {active === "overview" && <OverviewPage health={health} onNavigate={setActive} />}
         {active === "thermal" && (
           <ThermalInspectPage
             thermalReady={health?.thermal_model_ready ?? false}

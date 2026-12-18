@@ -4,6 +4,7 @@ import {
   Database,
   Flame,
   KeyRound,
+  LayoutDashboard,
   ScanLine,
 } from "lucide-react";
 import type { GenAIConfig, HealthStatus, NavSection } from "../types/inspection";
@@ -23,6 +24,7 @@ const NAV_ITEMS: {
   sublabel: string;
   icon: typeof Flame;
 }[] = [
+  { id: "overview", label: "Overview", sublabel: "Choose an inspection", icon: LayoutDashboard },
   {
     id: "thermal",
     label: "Thermal Inspection",
@@ -88,7 +90,7 @@ export function Sidebar({
         </div>
 
         {/* Navigation */}
-        <nav className="p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1" aria-label="Primary">
+        <nav className="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = active === item.id;
@@ -96,6 +98,7 @@ export function Sidebar({
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => onNavigate(item.id)}
                 className={`w-full text-left px-3 py-2.5 rounded-md transition-colors flex items-center gap-3 cursor-pointer ${
                   isActive
@@ -110,7 +113,7 @@ export function Sidebar({
                   strokeWidth={1.8}
                 />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-medium leading-tight truncate">
+                  <div className="text-[13px] font-medium leading-tight">
                     {item.label}
                   </div>
                   <div

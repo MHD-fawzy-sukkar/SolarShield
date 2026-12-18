@@ -1,6 +1,6 @@
 export type InspectionMode = "thermal" | "el";
 export type InspectorStatus = "pending" | "approved" | "needs_onsite" | "rejected";
-export type NavSection = "thermal" | "el" | "history" | "benchmarks";
+export type NavSection = "overview" | InspectionMode | "history" | "benchmarks";
 export type GenAIProvider = "xai" | "groq" | "gemini" | "openai" | "custom";
 
 export interface GenAIConfig {
@@ -121,6 +121,7 @@ export interface TestModelResult {
   weights_size_mb: number;
   param_count?: number;
   per_class: Record<string, PerClassMetric>;
+  confusion_matrix: number[][];
 }
 
 export interface ResolutionRow {

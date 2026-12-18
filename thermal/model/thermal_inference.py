@@ -149,9 +149,10 @@ def check_thermal_image_sanity(
     w, h = img.size
     min_w = int(limits.get("min_width", 16))
     min_h = int(limits.get("min_height", 16))
+    warnings: list[str] = []
     if w < min_w or h < min_h:
-        raise InvalidThermalImageError(
-            f"Image resolution {w}x{h} is too small (minimum {min_w}x{min_h})."
+        warnings.append(
+            f"Image resolution {w}x{h} is below {min_w}x{min_h}. Treat results with caution."
         )
 
     gray_arr = np.asarray(img.convert("L"), dtype=np.float32)
@@ -161,12 +162,8 @@ def check_thermal_image_sanity(
             f"Image appears blank or nearly uniform (pixel std={pixel_std:.2f})."
         )
 
-    warnings: list[str] = []
-    aspect = max(w / h, h / w)
-    if aspect > float(limits.get("max_aspect_ratio", 4.0)):
-        raise InvalidThermalImageError(
-            f"Extreme aspect ratio ({aspect:.2f}:1) is outside supported PV module geometry."
-        )
+    if not 0.45 <= w / h <= 0.8:
+        warnings.append("Thermal expects a portrait crop of one module (24 × 40). Check the capture type and orientation.")
 
     # Non-blocking domain-suitability warnings
     if w > 512 or h > 512:
@@ -332,18 +329,22 @@ def build_offline_inspection_note(prediction: dict) -> dict:
         else "Calibrated confidence and model agreement are within normal screening thresholds."
     )
     return {
-        "ai_generated": True,
+        "ai_generated": False,
         "requires_inspector_approval": True,
         "source": "structured-rule-template",
         "severity": info["severity"],
-        "plain_summary": f"{info['summary']} (Predicted class: {pred_cls}, calibrated probability: {conf:.1%}).",
+        "plain_summary": (
+            f"Preliminary prediction: {pred_cls} ({conf:.1%}). Verify the input before interpreting this result."
+            if prediction["input_warnings"] else
+            f"{info['summary']} (Predicted class: {pred_cls}, calibrated probability: {conf:.1%})."
+        ),
         "confidence_note": review_note,
         "recommended_actions": [
-            info["action"],
-            "Verify HiResCAM focus regions against the raw thermal frame before logging a work order.",
+            "Verify image type and quality with an inspector before acting on this prediction."
+            if prediction["review_flag"] else info["action"],
         ],
         "disclaimer": (
-            "AI-generated screening note based strictly on calibrated model outputs. "
+            "Rule-based screening note based on model outputs. "
             "Must be reviewed and approved by a qualified PV inspector before any maintenance decision."
         ),
     }

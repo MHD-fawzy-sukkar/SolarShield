@@ -1,3 +1,4 @@
+import { imageHint } from "./UploadZone";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -130,6 +131,10 @@ export function ResultsPanel({
   const sev = severityStyle(result.severity);
   const revStatus = statusStyle(result.inspector_status);
   const probEntries = Object.entries(result.calibrated_probabilities);
+  const { width, height } = result.image_metadata;
+  const hint = width && height ? imageHint(result.inspection_mode, width, height) : "";
+  const warnings = result.input_warnings.length ? result.input_warnings : hint ? [hint] : [];
+  const isEl = result.inspection_mode === "el";
   const displayedProbs = showAllClasses ? probEntries : probEntries.slice(0, 6);
 
   const exportJson = () => {
@@ -214,7 +219,7 @@ export function ResultsPanel({
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${sev.badge}`}
             >
-              {sev.label}
+              Review priority · {sev.label}
             </span>
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${revStatus.badge}`}
@@ -227,7 +232,7 @@ export function ResultsPanel({
         <div className="flex items-center gap-4 shrink-0">
           <div className="text-right">
             <div className="text-[11px] uppercase tracking-wider font-medium text-slate-500">
-              Calibrated Prob.
+              Class probability
             </div>
             <div className="font-mono text-[22px] font-semibold text-slate-900 tabular-nums leading-tight">
               {(result.calibrated_confidence * 100).toFixed(1)}%
@@ -245,7 +250,7 @@ export function ResultsPanel({
       </div>
 
       {/* Layer-1 Warnings & Layer-2 Review Flag Banners */}
-      {(result.input_warnings.length > 0 || result.review_flag) && (
+      {(warnings.length > 0 || result.review_flag) && (
         <div className="px-5 py-3 bg-amber-50/70 border-b border-amber-200/80 space-y-2">
           {result.review_flag && (
             <div className="flex items-start gap-2.5 text-[12px] text-amber-950">
@@ -258,7 +263,7 @@ export function ResultsPanel({
               </div>
             </div>
           )}
-          {result.input_warnings.map((w) => (
+          {warnings.map((w) => (
             <div
               key={w}
               className="flex items-start gap-2.5 text-[12px] text-amber-900"
@@ -268,6 +273,12 @@ export function ResultsPanel({
             </div>
           ))}
         </div>
+      )}
+
+      {warnings.length > 0 && (
+        <p className="px-5 py-3 text-sm text-amber-950 bg-amber-50">
+          Predictions may be unreliable for this input. Confirm the image type before using the result.
+        </p>
       )}
 
       {/* Segmented Navigation Bar */}
@@ -311,7 +322,9 @@ export function ResultsPanel({
                     Calibrated Class Probabilities
                   </h3>
                   <p className="text-[11.5px] text-slate-500">
-                    Temperature-scaled on held-out validation data (not raw uncalibrated softmax scores).
+                    {isEl
+                      ? "Model 5 gives Suspected Defect a 1.3× weight when choosing a class. The bars show the original probabilities."
+                      : "Three models combine temperature-adjusted probabilities. The highest probability determines the class."}
                   </p>
                 </div>
                 {probEntries.length > 6 && (
@@ -328,29 +341,29 @@ export function ResultsPanel({
               </div>
 
               <div className="space-y-2">
-                {displayedProbs.map(([cls, prob], idx) => {
+                {displayedProbs.map(([cls, prob]) => {
                   const pct = Math.max(0, Math.min(100, prob * 100));
-                  const isTop = idx === 0;
+                  const selected = cls === result.predicted_class;
                   return (
                     <div key={cls} className="grid grid-cols-12 items-center gap-3 text-[12px]">
                       <div
-                        className={`col-span-4 sm:col-span-3 truncate ${
-                          isTop ? "font-semibold text-slate-900" : "text-slate-600"
+                        className={`col-span-5 break-words ${
+                          selected ? "font-semibold text-slate-900" : "text-slate-600"
                         }`}
                       >
-                        {cls}
+                        {cls}{selected && <span className="ml-1 text-amber-800"> · Selected</span>}
                       </div>
-                      <div className="col-span-6 sm:col-span-7 h-2 bg-slate-100 rounded-sm overflow-hidden">
+                      <div className="col-span-4 sm:col-span-5 h-2 bg-slate-100 rounded-sm overflow-hidden">
                         <div
                           className={`h-full rounded-sm transition-all ${
-                            isTop ? "bg-amber-600" : "bg-slate-400"
+                            selected ? "bg-amber-600" : "bg-slate-400"
                           }`}
                           style={{ width: `${Math.max(pct, pct > 0.2 ? 1.5 : 0)}%` }}
                         />
                       </div>
                       <div
-                        className={`col-span-2 text-right font-mono tabular-nums ${
-                          isTop ? "font-semibold text-slate-900" : "text-slate-600"
+                        className={`col-span-3 sm:col-span-2 text-right font-mono tabular-nums ${
+                          selected ? "font-semibold text-slate-900" : "text-slate-600"
                         }`}
                       >
                         {pct.toFixed(1)}%
@@ -408,7 +421,7 @@ export function ResultsPanel({
                   </h3>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[11px] font-medium">
                     <Info className="w-3 h-3" />
-                    AI-Generated · Requires Inspector Review
+                    {isLlmNote ? "GenAI draft" : "Rule-based draft"} · Review required
                   </span>
                 </div>
 
@@ -458,7 +471,10 @@ export function ResultsPanel({
                 </div>
               )}
 
-              {result.ai_inspection_note?.plain_summary && (
+              <p className="mb-3 text-xs text-slate-600">
+                Priority follows a class-based rule. It does not measure physical damage or power loss.
+              </p>
+              {warnings.length === 0 && result.ai_inspection_note?.plain_summary && (
                 <p className="text-[13px] text-slate-800 leading-relaxed">
                   {result.ai_inspection_note.plain_summary}
                 </p>
@@ -483,11 +499,11 @@ export function ResultsPanel({
 
               {result.ai_inspection_note?.confidence_note && (
                 <p className="text-[12px] text-slate-600 mt-2.5">
-                  {result.ai_inspection_note.confidence_note}
+                  {result.ai_inspection_note.confidence_note.replaceAll("_", " ")}
                 </p>
               )}
 
-              {result.ai_inspection_note?.recommended_actions &&
+              {warnings.length === 0 && result.ai_inspection_note?.recommended_actions &&
                 result.ai_inspection_note.recommended_actions.length > 0 && (
                   <div className="mt-3">
                     <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1.5">
@@ -506,12 +522,12 @@ export function ResultsPanel({
 
               <div className="mt-3 pt-2.5 border-t border-slate-200/80 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  {result.ai_inspection_note?.disclaimer ??
+                  {isLlmNote && result.ai_inspection_note?.disclaimer ||
                     "Preliminary AI screening aid only; final maintenance decisions require a qualified PV inspector."}
                 </span>
                 <span className="font-mono text-[10.5px] text-slate-500">
                   Source: {result.ai_inspection_note?.source ?? "template"} · Models:{" "}
-                  {result.models_used.join(", ")}
+                  {isEl && result.models_used.length === 4 ? "2 × Swin-T, 2 × DINOv3 Small" : result.models_used.join(", ")}
                 </span>
               </div>
             </div>

@@ -23,6 +23,8 @@ export function HistoryPage({
   const [selectedDetail, setSelectedDetail] = useState<InspectionDetail | null>(null);
 
   const loadList = useCallback(async () => {
+    setSelectedDetail(null);
+    setSelectedId(null);
     setLoading(true);
     try {
       const data = await fetchInspections({
@@ -40,10 +42,19 @@ export function HistoryPage({
     loadList();
   }, [loadList]);
 
-  const openRow = async (id: number) => {
+  useEffect(() => {
+    if (selectedId === null) return;
+    let current = true;
+    fetchInspectionDetail(selectedId).then(detail => {
+      if (current) setSelectedDetail(detail);
+    });
+    return () => { current = false; };
+  }, [selectedId]);
+
+  const openRow = (id: number) => {
+    if (id === selectedId) return;
+    setSelectedDetail(null);
     setSelectedId(id);
-    const detail = await fetchInspectionDetail(id);
-    setSelectedDetail(detail);
   };
 
   const handleUpdated = (updated: InspectionDetail) => {
@@ -145,7 +156,7 @@ export function HistoryPage({
                             isSelected ? "text-slate-300" : "text-slate-500"
                           }`}
                         >
-                          #{r.id}
+                          #{r.id} · {r.inspection_mode === "el" ? "EL" : "Thermal"}
                         </span>
                         <span className="text-[13px] font-semibold truncate">
                           {r.predicted_class}

@@ -114,8 +114,9 @@ def check_el_image_sanity(
     w, h = image.size
     min_w = int(limits.get("min_width", 32))
     min_h = int(limits.get("min_height", 32))
+    warnings: list[str] = []
     if w < min_w or h < min_h:
-        raise InvalidELImageError(f"Image resolution {w}x{h} is too small (minimum {min_w}x{min_h}).")
+        warnings.append("This image is small for EL. Check that it shows one grayscale cell.")
 
     rgb = image.convert("RGB")
     arr = np.asarray(rgb, dtype=np.float32)
@@ -126,19 +127,12 @@ def check_el_image_sanity(
 
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     color_diff = float(np.mean(np.abs(r - g) + np.abs(g - b) + np.abs(r - b)) / 3.0)
-    if color_diff > float(limits.get("color_diff_reject", 25.0)):
-        raise InvalidELImageError(
-            "Uploaded image appears to be a color photo rather than a grayscale EL solar-cell image. "
-            "If this is a thermal image, use Thermal Inspection."
-        )
-
-    warnings: list[str] = []
     if color_diff > float(limits.get("color_diff_warn", 10.0)):
-        warnings.append("mild_color_tint_detected")
+        warnings.append("Color detected. EL expects a grayscale cell. This prediction may be unreliable.")
 
     ratio = w / max(h, 1)
     if ratio < float(limits.get("min_aspect_ratio", 0.70)) or ratio > float(limits.get("max_aspect_ratio", 1.40)):
-        warnings.append("non_square_aspect_ratio_expected_single_cell")
+        warnings.append("EL expects a roughly square cell. Check the image type before using this result.")
 
     meta = {
         "width": w,
@@ -418,8 +412,8 @@ def build_offline_inspection_note(prediction: dict) -> dict:
                 f"Region #{r['id']} ({r['location']}): uniform luminescence (peak attention {r['peak_attention']:.2f})."
             )
 
-    if not observations:
-        observations.append("Model attention was distributed across the solar cell without a single isolated peak.")
+    if not observations and prediction.get("xai_method"):
+        observations.append("No isolated focus region was identified.")
 
     if prediction.get("input_warnings"):
         observations.append("Input warnings: " + ", ".join(prediction["input_warnings"]) + ".")
@@ -438,8 +432,10 @@ def build_offline_inspection_note(prediction: dict) -> dict:
             "Record inspector sign-off before prioritizing electrical string or module follow-up.",
         ]
 
+    if not prediction.get("xai_method"):
+        actions[0] = "Review the original EL cell image with a qualified technician."
     return {
-        "ai_generated": True,
+        "ai_generated": False,
         "requires_inspector_approval": True,
         "source": "structured-rule-template",
         "severity": severity,
@@ -636,10 +632,10 @@ class ELPredictor:
         entropy_ratio = _normalized_entropy(final_probs)
         disagreement = _max_pairwise_tv(per_model_probs)
 
-        review_reasons = list(input_warnings)
+        review_reasons = ["Check image suitability"] if input_warnings else []
         if pred_idx == 1:
             review_reasons.append("suspected_defect_manual_review_recommended")
-        if float(final_probs.max()) < float(self.thresholds.get("conf_threshold", 0.60)):
+        if confidence < float(self.thresholds.get("conf_threshold", 0.60)):
             review_reasons.append("low_calibrated_confidence")
         if entropy_ratio > float(self.thresholds.get("entropy_threshold", 0.80)):
             review_reasons.append("high_prediction_entropy")

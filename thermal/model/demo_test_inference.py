@@ -99,11 +99,11 @@ def test_edge_cases(predictor: ThermalPredictor) -> list[dict]:
 
     # 3. Tiny 8x8 image
     tiny = Image.fromarray(np.random.default_rng(0).integers(0, 255, (8, 8), dtype=np.uint8), mode="L")
-    try:
-        predictor.predict(tiny)
-        results.append({"case": "Tiny image (8x8)", "outcome": "UNEXPECTED_ACCEPT"})
-    except InvalidThermalImageError as err:
-        results.append({"case": "Tiny image (8x8)", "outcome": "REJECTED", "detail": str(err)})
+    result = predictor.predict(tiny, include_xai=False)
+    results.append({
+        "case": "Tiny image (8x8)",
+        "outcome": "WARNED_AND_FLAGGED" if result["input_warnings"] and result["review_flag"] else "ACCEPTED",
+    })
 
     # 4. High-saturation colorful RGB photo (simulates non-PV visible-light camera photo)
     rng = np.random.default_rng(7)

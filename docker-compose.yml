@@ -32,6 +32,7 @@ services:
     volumes:
       - ./thermal/model/artifacts:/app/thermal/model/artifacts:ro
       - ./thermal/data/raw:/app/thermal/data/raw:ro
+      - ./elpv-dataset:/app/elpv-dataset:ro
     depends_on:
       db:
         condition: service_healthy

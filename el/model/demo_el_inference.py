@@ -48,14 +48,18 @@ def run_self_test(predictor: ELPredictor) -> None:
     bad_cases = [
         ("corrupt_bytes", b"not-a-valid-image"),
         ("blank_white", Image.new("L", (300, 300), color=255)),
-        ("too_small", Image.new("L", (16, 16), color=120)),
+        ("blank_small", Image.new("L", (16, 16), color=120)),
     ]
     rng = np.random.default_rng(7)
     rgb_arr = np.zeros((300, 300, 3), dtype=np.uint8)
     rgb_arr[:, :, 0] = rng.integers(190, 250, size=(300, 300))
     rgb_arr[:, :, 1] = rng.integers(20, 70, size=(300, 300))
     rgb_arr[:, :, 2] = rng.integers(10, 50, size=(300, 300))
-    bad_cases.append(("color_rgb_photo", Image.fromarray(rgb_arr, mode="RGB")))
+    portrait = Image.fromarray(np.tile(np.linspace(40, 200, 24, dtype=np.uint8), (40, 1)))
+    for image in (Image.fromarray(rgb_arr), portrait):
+        result = predictor.predict(image, include_xai=False)
+        assert result["input_warnings"] and result["review_flag"]
+        print("[PASS] Atypical input returned a prediction with a warning.")
 
     for name, payload in bad_cases:
         try:
