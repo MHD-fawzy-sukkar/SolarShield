@@ -1,0 +1,132 @@
+{
+  "model": "SolarShield EL Model 5",
+  "dataset": {
+    "total_images": 401,
+    "total_modules": 7,
+    "rejected_images": 0,
+    "correct_predictions": 300,
+    "incorrect_predictions": 101
+  },
+  "overall_metrics": {
+    "accuracy": 0.7481296758104738,
+    "macro_f1": 0.6905956303092173,
+    "weighted_f1": 0.7765336583357895,
+    "macro_precision": 0.6972405185281799,
+    "macro_recall": 0.7365062807370677,
+    "ece_top_label": 0.05163216957605986,
+    "ece_decision": 0.06935187032418953
+  },
+  "calibration_note": "10 bins using saved four-decimal probabilities. Top label uses argmax. Decision uses the deployed class.",
+  "target_evaluation": {
+    "target_macro_f1": 0.75,
+    "target_achieved": false
+  },
+  "manual_review": {
+    "flagged_images": 186,
+    "review_rate": 0.46384039900249374,
+    "flagged_errors": 91,
+    "unflagged_errors": 10,
+    "error_detection_rate": 0.900990099009901
+  },
+  "per_class_metrics": {
+    "No Defect": {
+      "precision": 0.9147727272727273,
+      "recall": 0.6909871244635193,
+      "f1-score": 0.7872860635696821,
+      "support": 233.0
+    },
+    "Suspected Defect": {
+      "precision": 0.27450980392156865,
+      "recall": 0.6086956521739131,
+      "f1-score": 0.3783783783783784,
+      "support": 46.0
+    },
+    "Confirmed Defect": {
+      "precision": 0.9024390243902439,
+      "recall": 0.9098360655737705,
+      "f1-score": 0.9061224489795918,
+      "support": 122.0
+    }
+  },
+  "cell_type_metrics": [
+    {
+      "cell_type": "mono",
+      "samples": 180,
+      "macro_f1": 0.669047619047619,
+      "accuracy": 0.7277777777777777
+    },
+    {
+      "cell_type": "poly",
+      "samples": 221,
+      "macro_f1": 0.7099110431680861,
+      "accuracy": 0.7647058823529411
+    }
+  ],
+  "module_performance": [
+    {
+      "module": "M25_mono",
+      "samples": 60,
+      "errors": 44,
+      "accuracy": 0.26666666666666666
+    },
+    {
+      "module": "M39_poly",
+      "samples": 60,
+      "errors": 18,
+      "accuracy": 0.7
+    },
+    {
+      "module": "M34_poly",
+      "samples": 60,
+      "errors": 17,
+      "accuracy": 0.7166666666666667
+    },
+    {
+      "module": "M13_poly",
+      "samples": 60,
+      "errors": 11,
+      "accuracy": 0.8166666666666667
+    },
+    {
+      "module": "M28_poly",
+      "samples": 41,
+      "errors": 6,
+      "accuracy": 0.8536585365853658
+    },
+    {
+      "module": "M08_mono",
+      "samples": 60,
+      "errors": 4,
+      "accuracy": 0.9333333333333333
+    },
+    {
+      "module": "M27_mono",
+      "samples": 60,
+      "errors": 1,
+      "accuracy": 0.9833333333333333
+    }
+  ],
+  "matrix_order": [
+    "No Defect",
+    "Suspected Defect",
+    "Confirmed Defect"
+  ],
+  "confusion_matrix": [
+    [
+      161,
+      70,
+      2
+    ],
+    [
+      8,
+      28,
+      10
+    ],
+    [
+      7,
+      4,
+      111
+    ]
+  ],
+  "predictions_sha256": "65fdb7eb21b121da098fe0dbf8638a85cbfa864f16d1f0e31b2ff01a96c48732"
+}

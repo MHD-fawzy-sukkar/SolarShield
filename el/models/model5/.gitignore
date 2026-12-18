@@ -1,0 +1,6 @@
+artifacts/*.pth
+artifacts/**/*.pth
+!artifacts/el_model*.pth
+.env
+__pycache__/
+.ipynb_checkpoints/

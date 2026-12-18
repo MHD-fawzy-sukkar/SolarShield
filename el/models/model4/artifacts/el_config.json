@@ -1,0 +1,182 @@
+{
+  "modality": "el",
+  "pipeline_version": "v4",
+  "selection_mode": "mono_poly_specialists",
+  "decision_rule": "argmax",
+  "ordinal_cutpoints": null,
+  "mono_ordinal_cutpoints": null,
+  "poly_ordinal_cutpoints": null,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "0 (No Defect)",
+    "1/3 (Low Defect Probability)",
+    "2/3 (High Defect Probability)",
+    "1 (Confirmed Defect)"
+  ],
+  "review_thresholds": {
+    "conf_threshold": 0.5,
+    "entropy_threshold": 0.8,
+    "router_conf_threshold": 0.7,
+    "flag_on_ensemble_disagreement": true
+  },
+  "image_sanity_limits": {
+    "min_aspect_ratio": 0.7,
+    "max_aspect_ratio": 1.4,
+    "color_diff_warn": 10.0,
+    "color_diff_reject": 25.0
+  },
+  "router": {
+    "model_name": "mobilenet_v3_small",
+    "weights_file": "el_router.pth",
+    "img_size": 224,
+    "input_mode": "el_norm_3ch",
+    "classes": [
+      "mono",
+      "poly"
+    ],
+    "val_accuracy": 1.0,
+    "cpu_ms": 5.4,
+    "size_mb": 5.91
+  },
+  "mono_models": [
+    {
+      "model_name": "dinov3_vit_small",
+      "weights_file": "el_model_mono_dinov3_vit_small.pth",
+      "storage_dtype": "float32",
+      "img_size": 304,
+      "input_mode": "el_norm_3ch",
+      "dropout": 0.35,
+      "use_aux_cell_type": false,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false,
+      "cpu_ms": 45.7,
+      "size_mb": 82.41
+    }
+  ],
+  "poly_models": [
+    {
+      "model_name": "dinov3_convnext_tiny",
+      "weights_file": "el_model_poly_dinov3_convnext_tiny.pth",
+      "storage_dtype": "float32",
+      "img_size": 300,
+      "input_mode": "el_norm_3ch",
+      "dropout": 0.35,
+      "use_aux_cell_type": false,
+      "cal_mode": "temp_only",
+      "temperature": 1.2501,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": true,
+      "cpu_ms": 25.2,
+      "size_mb": 106.2
+    }
+  ],
+  "models": [
+    {
+      "model_name": "dinov3_vit_small",
+      "weights_file": "el_model_mono_dinov3_vit_small.pth",
+      "storage_dtype": "float32",
+      "img_size": 304,
+      "input_mode": "el_norm_3ch",
+      "dropout": 0.35,
+      "use_aux_cell_type": false,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false,
+      "cpu_ms": 45.7,
+      "size_mb": 82.41
+    },
+    {
+      "model_name": "dinov3_convnext_tiny",
+      "weights_file": "el_model_poly_dinov3_convnext_tiny.pth",
+      "storage_dtype": "float32",
+      "img_size": 300,
+      "input_mode": "el_norm_3ch",
+      "dropout": 0.35,
+      "use_aux_cell_type": false,
+      "cal_mode": "temp_only",
+      "temperature": 1.2501,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": true,
+      "cpu_ms": 25.2,
+      "size_mb": 106.2
+    }
+  ],
+  "img_size": 304,
+  "input_mode": "el_norm_3ch",
+  "deployment_limits": {
+    "max_total_mb": 220.0,
+    "exported_total_mb": 194.52,
+    "within_size_limit": true,
+    "estimated_cpu_ms_per_cell": 51.1
+  },
+  "validation_summary": {
+    "final_val_macro_f1": 0.6031,
+    "final_val_accuracy": 0.7549,
+    "final_mono_macro_f1": 0.5839,
+    "final_poly_macro_f1": 0.5855,
+    "ece_before": 0.0399,
+    "ece_after": 0.0469,
+    "oof_cutpoint_f1": 0.5423,
+    "threshold_stats": {
+      "conf_threshold": 0.5,
+      "entropy_threshold": 0.8,
+      "val_flag_rate": 0.2328,
+      "val_accepted_accuracy": 0.8435,
+      "val_flagged_error_rate": 0.5368
+    },
+    "top2_unified_check": {
+      "models": [
+        "dinov3_vit_small",
+        "dinov3_vit_tiny"
+      ],
+      "val_macro_f1": 0.566,
+      "gain_over_single": -0.0202,
+      "total_mb": 103.44,
+      "cpu_ms": 61.1
+    },
+    "specialists_check": {
+      "models": [
+        "dinov3_vit_small",
+        "dinov3_convnext_tiny"
+      ],
+      "val_macro_f1": 0.6031,
+      "mono_f1": 0.5839,
+      "poly_f1": 0.5855,
+      "router_acc": 1.0,
+      "total_mb": 194.54,
+      "cpu_ms": 51.1
+    }
+  }
+}

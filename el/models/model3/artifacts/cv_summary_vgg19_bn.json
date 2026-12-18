@@ -1,0 +1,309 @@
+{
+  "model_name": "vgg19_bn",
+  "n_splits": 5,
+  "dev_cells": 2223,
+  "dev_modules": 37,
+  "mean_fold_macro_f1": 0.4488,
+  "std_fold_macro_f1": 0.0327,
+  "oof_argmax_metrics": {
+    "accuracy": 0.6986054880791723,
+    "macro_f1": 0.454226843381067,
+    "per_class_precision": [
+      0.7085492227979274,
+      0.3425925925925926,
+      0.0,
+      0.8315334773218143
+    ],
+    "per_class_recall": [
+      0.8580392156862745,
+      0.2857142857142857,
+      0.0,
+      0.6492411467116358
+    ],
+    "per_class_f1": [
+      0.7761617594891805,
+      0.31157894736842107,
+      0.0,
+      0.7291666666666666
+    ],
+    "class_support": [
+      1275,
+      259,
+      96,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1094,
+        123,
+        0,
+        58
+      ],
+      [
+        172,
+        74,
+        0,
+        13
+      ],
+      [
+        82,
+        7,
+        0,
+        7
+      ],
+      [
+        196,
+        12,
+        0,
+        385
+      ]
+    ],
+    "mono_macro_f1": 0.474281778029904,
+    "poly_macro_f1": 0.43796962568324915
+  },
+  "oof_ordinal_cutpoints": [
+    0.28,
+    0.38,
+    0.62
+  ],
+  "oof_cutpoint_metrics": {
+    "accuracy": 0.5888439046333783,
+    "macro_f1": 0.4206847698210259,
+    "per_class_precision": [
+      0.7342600163532298,
+      0.15976331360946747,
+      0.053003533568904596,
+      0.9023746701846965
+    ],
+    "per_class_recall": [
+      0.7043137254901961,
+      0.2084942084942085,
+      0.15625,
+      0.5767284991568297
+    ],
+    "per_class_f1": [
+      0.7189751801441153,
+      0.18090452261306533,
+      0.079155672823219,
+      0.7037037037037037
+    ],
+    "class_support": [
+      1275,
+      259,
+      96,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        898,
+        204,
+        144,
+        29
+      ],
+      [
+        173,
+        54,
+        27,
+        5
+      ],
+      [
+        52,
+        26,
+        15,
+        3
+      ],
+      [
+        100,
+        54,
+        97,
+        342
+      ]
+    ],
+    "mono_macro_f1": 0.41899727944831866,
+    "poly_macro_f1": 0.41972539615569504
+  },
+  "fold_checkpoints": [
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold1_vgg19_bn.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold2_vgg19_bn.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold3_vgg19_bn.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold4_vgg19_bn.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold5_vgg19_bn.pth"
+  ],
+  "folds": [
+    {
+      "run_tag": "cv_fold1_vgg19_bn",
+      "model_name": "vgg19_bn",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "loss_name": "ordinal_focal",
+      "preset": "el_domain_rand",
+      "finetune_stage": "partial",
+      "best_epoch": 42,
+      "val_macro_f1": 0.4955,
+      "val_accuracy": 0.711,
+      "val_mono_f1": 0.566,
+      "val_poly_f1": 0.4101,
+      "val_per_class_f1": [
+        0.7804,
+        0.4148,
+        0.0,
+        0.7866
+      ],
+      "val_per_class_precision": [
+        0.7624,
+        0.3294,
+        0.0,
+        0.8785
+      ],
+      "val_per_class_recall": [
+        0.7993,
+        0.56,
+        0.0,
+        0.7121
+      ],
+      "checkpoint_mb": 76.52,
+      "train_seconds": 1104.0,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold1_vgg19_bn.pth"
+    },
+    {
+      "run_tag": "cv_fold2_vgg19_bn",
+      "model_name": "vgg19_bn",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "loss_name": "ordinal_focal",
+      "preset": "el_domain_rand",
+      "finetune_stage": "partial",
+      "best_epoch": 10,
+      "val_macro_f1": 0.4055,
+      "val_accuracy": 0.7273,
+      "val_mono_f1": 0.4241,
+      "val_poly_f1": 0.3517,
+      "val_per_class_f1": [
+        0.8132,
+        0.0968,
+        0.0,
+        0.7119
+      ],
+      "val_per_class_precision": [
+        0.7069,
+        1.0,
+        0.0,
+        0.8077
+      ],
+      "val_per_class_recall": [
+        0.9572,
+        0.0508,
+        0.0,
+        0.6364
+      ],
+      "checkpoint_mb": 76.52,
+      "train_seconds": 522.7,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold2_vgg19_bn.pth"
+    },
+    {
+      "run_tag": "cv_fold3_vgg19_bn",
+      "model_name": "vgg19_bn",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "loss_name": "ordinal_focal",
+      "preset": "el_domain_rand",
+      "finetune_stage": "partial",
+      "best_epoch": 47,
+      "val_macro_f1": 0.4547,
+      "val_accuracy": 0.6976,
+      "val_mono_f1": 0.367,
+      "val_poly_f1": 0.4581,
+      "val_per_class_f1": [
+        0.7594,
+        0.2574,
+        0.0,
+        0.8018
+      ],
+      "val_per_class_precision": [
+        0.6871,
+        0.2708,
+        0.0,
+        0.9468
+      ],
+      "val_per_class_recall": [
+        0.8489,
+        0.2453,
+        0.0,
+        0.6953
+      ],
+      "checkpoint_mb": 76.52,
+      "train_seconds": 1057.4,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold3_vgg19_bn.pth"
+    },
+    {
+      "run_tag": "cv_fold4_vgg19_bn",
+      "model_name": "vgg19_bn",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "loss_name": "ordinal_focal",
+      "preset": "el_domain_rand",
+      "finetune_stage": "partial",
+      "best_epoch": 39,
+      "val_macro_f1": 0.4687,
+      "val_accuracy": 0.7405,
+      "val_mono_f1": 0.2959,
+      "val_poly_f1": 0.5073,
+      "val_per_class_f1": [
+        0.8209,
+        0.3729,
+        0.0,
+        0.6809
+      ],
+      "val_per_class_precision": [
+        0.7468,
+        0.55,
+        0.0,
+        0.7619
+      ],
+      "val_per_class_recall": [
+        0.9112,
+        0.2821,
+        0.0,
+        0.6154
+      ],
+      "checkpoint_mb": 76.52,
+      "train_seconds": 1083.3,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold4_vgg19_bn.pth"
+    },
+    {
+      "run_tag": "cv_fold5_vgg19_bn",
+      "model_name": "vgg19_bn",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "loss_name": "ordinal_focal",
+      "preset": "el_domain_rand",
+      "finetune_stage": "partial",
+      "best_epoch": 11,
+      "val_macro_f1": 0.4196,
+      "val_accuracy": 0.625,
+      "val_mono_f1": 0.3083,
+      "val_poly_f1": 0.39,
+      "val_per_class_f1": [
+        0.7043,
+        0.322,
+        0.0,
+        0.6522
+      ],
+      "val_per_class_precision": [
+        0.6438,
+        0.3167,
+        0.0,
+        0.75
+      ],
+      "val_per_class_recall": [
+        0.7774,
+        0.3276,
+        0.0,
+        0.5769
+      ],
+      "checkpoint_mb": 76.52,
+      "train_seconds": 563.1,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model3\\artifacts\\cv_vgg19_bn\\best_cv_fold5_vgg19_bn.pth"
+    }
+  ]
+}

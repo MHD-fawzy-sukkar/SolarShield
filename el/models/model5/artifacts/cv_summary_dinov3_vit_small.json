@@ -1,0 +1,456 @@
+{
+  "num_classes": 3,
+  "model_name": "dinov3_vit_small",
+  "n_splits": 5,
+  "dev_cells": 2223,
+  "dev_modules": 37,
+  "mean_fold_macro_f1": 0.6894,
+  "std_fold_macro_f1": 0.0268,
+  "mean_overfit_gap": -0.0226,
+  "oof_argmax_metrics": {
+    "accuracy": 0.7566351776878093,
+    "macro_f1": 0.688388464387243,
+    "per_class_precision": [
+      0.8087349397590361,
+      0.4046997389033943,
+      0.884765625
+    ],
+    "per_class_recall": [
+      0.8423529411764706,
+      0.43661971830985913,
+      0.7639123102866779
+    ],
+    "per_class_f1": [
+      0.8252016903572801,
+      0.42005420054200543,
+      0.8199095022624434
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1074,
+        167,
+        34
+      ],
+      [
+        175,
+        155,
+        25
+      ],
+      [
+        79,
+        61,
+        453
+      ]
+    ],
+    "mono_macro_f1": 0.6745400304790038,
+    "poly_macro_f1": 0.6976579837535226,
+    "per_module_accuracy": {
+      "M01_mono": 0.9,
+      "M02_poly": 0.7833,
+      "M03_poly": 0.6833,
+      "M04_poly": 0.5167,
+      "M05_poly": 0.8833,
+      "M06_poly": 0.7667,
+      "M07_mono": 0.9667,
+      "M09_mono": 0.8833,
+      "M10_poly": 0.7167,
+      "M11_poly": 0.6333,
+      "M12_poly": 0.6333,
+      "M14_poly": 0.55,
+      "M15_poly": 0.85,
+      "M16_mono": 0.5833,
+      "M17_mono": 0.7,
+      "M18_mono": 0.5167,
+      "M19_mono": 0.7167,
+      "M20_mono": 0.7,
+      "M21_mono": 0.8889,
+      "M22_mono": 0.8667,
+      "M23_mono": 0.7667,
+      "M24_mono": 0.35,
+      "M26_mono": 0.8167,
+      "M29_poly": 0.8667,
+      "M30_poly": 0.9167,
+      "M31_poly": 0.8333,
+      "M32_poly": 0.8551,
+      "M33_poly": 0.7833,
+      "M35_poly": 0.8,
+      "M36_poly": 0.8,
+      "M37_mono": 0.6667,
+      "M38_poly": 1.0,
+      "M40_poly": 0.8167,
+      "M41_mono": 0.6667,
+      "M42_poly": 0.9333,
+      "M43_poly": 0.8833,
+      "M44_poly": 0.5
+    }
+  },
+  "nested_rule_check": {
+    "rule": "argmax",
+    "params": null,
+    "argmax_f1": 0.6884,
+    "nested_mult_f1": 0.6884,
+    "nested_cut_f1": 0.6674,
+    "nested_oof_f1": 0.6884
+  },
+  "oof_class_multipliers": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "oof_multiplier_metrics": {
+    "accuracy": 0.7566351776878093,
+    "macro_f1": 0.688388464387243,
+    "per_class_precision": [
+      0.8087349397590361,
+      0.4046997389033943,
+      0.884765625
+    ],
+    "per_class_recall": [
+      0.8423529411764706,
+      0.43661971830985913,
+      0.7639123102866779
+    ],
+    "per_class_f1": [
+      0.8252016903572801,
+      0.42005420054200543,
+      0.8199095022624434
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1074,
+        167,
+        34
+      ],
+      [
+        175,
+        155,
+        25
+      ],
+      [
+        79,
+        61,
+        453
+      ]
+    ],
+    "mono_macro_f1": 0.6745400304790038,
+    "poly_macro_f1": 0.6976579837535226,
+    "per_module_accuracy": {
+      "M01_mono": 0.9,
+      "M02_poly": 0.7833,
+      "M03_poly": 0.6833,
+      "M04_poly": 0.5167,
+      "M05_poly": 0.8833,
+      "M06_poly": 0.7667,
+      "M07_mono": 0.9667,
+      "M09_mono": 0.8833,
+      "M10_poly": 0.7167,
+      "M11_poly": 0.6333,
+      "M12_poly": 0.6333,
+      "M14_poly": 0.55,
+      "M15_poly": 0.85,
+      "M16_mono": 0.5833,
+      "M17_mono": 0.7,
+      "M18_mono": 0.5167,
+      "M19_mono": 0.7167,
+      "M20_mono": 0.7,
+      "M21_mono": 0.8889,
+      "M22_mono": 0.8667,
+      "M23_mono": 0.7667,
+      "M24_mono": 0.35,
+      "M26_mono": 0.8167,
+      "M29_poly": 0.8667,
+      "M30_poly": 0.9167,
+      "M31_poly": 0.8333,
+      "M32_poly": 0.8551,
+      "M33_poly": 0.7833,
+      "M35_poly": 0.8,
+      "M36_poly": 0.8,
+      "M37_mono": 0.6667,
+      "M38_poly": 1.0,
+      "M40_poly": 0.8167,
+      "M41_mono": 0.6667,
+      "M42_poly": 0.9333,
+      "M43_poly": 0.8833,
+      "M44_poly": 0.5
+    }
+  },
+  "oof_ordinal_cutpoints": [
+    0.3,
+    0.75
+  ],
+  "oof_cutpoint_metrics": {
+    "accuracy": 0.7345928924876294,
+    "macro_f1": 0.6775871328521101,
+    "per_class_precision": [
+      0.814756671899529,
+      0.3464566929133858,
+      0.9501133786848073
+    ],
+    "per_class_recall": [
+      0.8141176470588235,
+      0.49577464788732395,
+      0.7065767284991569
+    ],
+    "per_class_f1": [
+      0.8144370341310317,
+      0.4078794901506373,
+      0.8104448742746615
+    ],
+    "class_support": [
+      1275,
+      355,
+      593
+    ],
+    "confusion_matrix": [
+      [
+        1038,
+        226,
+        11
+      ],
+      [
+        168,
+        176,
+        11
+      ],
+      [
+        68,
+        106,
+        419
+      ]
+    ],
+    "mono_macro_f1": 0.6585592257530234,
+    "poly_macro_f1": 0.6897456544650472,
+    "per_module_accuracy": {
+      "M01_mono": 0.9,
+      "M02_poly": 0.7,
+      "M03_poly": 0.6667,
+      "M04_poly": 0.5333,
+      "M05_poly": 0.8167,
+      "M06_poly": 0.7333,
+      "M07_mono": 0.9333,
+      "M09_mono": 0.8333,
+      "M10_poly": 0.6667,
+      "M11_poly": 0.5833,
+      "M12_poly": 0.5333,
+      "M14_poly": 0.5667,
+      "M15_poly": 0.8667,
+      "M16_mono": 0.5667,
+      "M17_mono": 0.4833,
+      "M18_mono": 0.45,
+      "M19_mono": 0.7333,
+      "M20_mono": 0.6833,
+      "M21_mono": 0.8704,
+      "M22_mono": 0.9,
+      "M23_mono": 0.7167,
+      "M24_mono": 0.3167,
+      "M26_mono": 0.8333,
+      "M29_poly": 0.8667,
+      "M30_poly": 0.9167,
+      "M31_poly": 0.85,
+      "M32_poly": 0.8406,
+      "M33_poly": 0.75,
+      "M35_poly": 0.8167,
+      "M36_poly": 0.7833,
+      "M37_mono": 0.625,
+      "M38_poly": 1.0,
+      "M40_poly": 0.9,
+      "M41_mono": 0.6458,
+      "M42_poly": 0.95,
+      "M43_poly": 0.8667,
+      "M44_poly": 0.4833
+    }
+  },
+  "oof_logits_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\oof_logits_dinov3_vit_small.npy",
+  "oof_probs_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\oof_probs_dinov3_vit_small.npy",
+  "fold_checkpoints": [
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold1_dinov3_vit_small.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold2_dinov3_vit_small.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold3_dinov3_vit_small.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold4_dinov3_vit_small.pth",
+    "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold5_dinov3_vit_small.pth"
+  ],
+  "folds": [
+    {
+      "run_tag": "cv_fold1_dinov3_vit_small",
+      "model_name": "dinov3_vit_small",
+      "img_size": 304,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 39,
+      "train_macro_f1_at_best": 0.6815,
+      "val_macro_f1": 0.7202,
+      "overfit_gap": -0.0388,
+      "val_suspected_f1": 0.5077,
+      "val_accuracy": 0.7941,
+      "val_mono_f1": 0.7297,
+      "val_poly_f1": 0.699,
+      "val_per_class_f1": [
+        0.8596,
+        0.5077,
+        0.7934
+      ],
+      "val_module_accuracy": {
+        "M01_mono": 0.9,
+        "M02_poly": 0.7833,
+        "M04_poly": 0.5167,
+        "M19_mono": 0.7167,
+        "M21_mono": 0.8889,
+        "M32_poly": 0.8551,
+        "M38_poly": 1.0,
+        "M41_mono": 0.6667
+      },
+      "checkpoint_mb": 82.41,
+      "avg_epoch_seconds": 8.08,
+      "train_seconds": 438.3,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold1_dinov3_vit_small.pth"
+    },
+    {
+      "run_tag": "cv_fold2_dinov3_vit_small",
+      "model_name": "dinov3_vit_small",
+      "img_size": 304,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 52,
+      "train_macro_f1_at_best": 0.7252,
+      "val_macro_f1": 0.6858,
+      "overfit_gap": 0.0394,
+      "val_suspected_f1": 0.439,
+      "val_accuracy": 0.7792,
+      "val_mono_f1": 0.5192,
+      "val_poly_f1": 0.7261,
+      "val_per_class_f1": [
+        0.8543,
+        0.439,
+        0.7639
+      ],
+      "val_module_accuracy": {
+        "M03_poly": 0.6833,
+        "M06_poly": 0.7667,
+        "M15_poly": 0.85,
+        "M17_mono": 0.7,
+        "M20_mono": 0.7,
+        "M26_mono": 0.8167,
+        "M30_poly": 0.9167,
+        "M35_poly": 0.8
+      },
+      "checkpoint_mb": 82.41,
+      "avg_epoch_seconds": 8.18,
+      "train_seconds": 550.7,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold2_dinov3_vit_small.pth"
+    },
+    {
+      "run_tag": "cv_fold3_dinov3_vit_small",
+      "model_name": "dinov3_vit_small",
+      "img_size": 304,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 57,
+      "train_macro_f1_at_best": 0.7274,
+      "val_macro_f1": 0.6493,
+      "overfit_gap": 0.0781,
+      "val_suspected_f1": 0.3575,
+      "val_accuracy": 0.6976,
+      "val_mono_f1": 0.5755,
+      "val_poly_f1": 0.645,
+      "val_per_class_f1": [
+        0.7821,
+        0.3575,
+        0.8083
+      ],
+      "val_module_accuracy": {
+        "M05_poly": 0.8833,
+        "M10_poly": 0.7167,
+        "M14_poly": 0.55,
+        "M16_mono": 0.5833,
+        "M22_mono": 0.8667,
+        "M24_mono": 0.35,
+        "M42_poly": 0.9333
+      },
+      "checkpoint_mb": 82.41,
+      "avg_epoch_seconds": 9.05,
+      "train_seconds": 655.6,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold3_dinov3_vit_small.pth"
+    },
+    {
+      "run_tag": "cv_fold4_dinov3_vit_small",
+      "model_name": "dinov3_vit_small",
+      "img_size": 304,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 10,
+      "train_macro_f1_at_best": 0.5264,
+      "val_macro_f1": 0.674,
+      "overfit_gap": -0.1477,
+      "val_suspected_f1": 0.3793,
+      "val_accuracy": 0.7176,
+      "val_mono_f1": 0.6882,
+      "val_poly_f1": 0.6621,
+      "val_per_class_f1": [
+        0.7557,
+        0.3793,
+        0.8871
+      ],
+      "val_module_accuracy": {
+        "M09_mono": 0.8833,
+        "M11_poly": 0.6333,
+        "M12_poly": 0.6333,
+        "M31_poly": 0.8333,
+        "M37_mono": 0.6667,
+        "M43_poly": 0.8833,
+        "M44_poly": 0.5
+      },
+      "checkpoint_mb": 82.41,
+      "avg_epoch_seconds": 8.07,
+      "train_seconds": 203.5,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold4_dinov3_vit_small.pth"
+    },
+    {
+      "run_tag": "cv_fold5_dinov3_vit_small",
+      "model_name": "dinov3_vit_small",
+      "img_size": 304,
+      "input_mode": "el_debiased_3ch",
+      "crop_border": 8,
+      "loss_name": "ordinal_hybrid",
+      "best_epoch": 34,
+      "train_macro_f1_at_best": 0.6735,
+      "val_macro_f1": 0.7176,
+      "overfit_gap": -0.0441,
+      "val_suspected_f1": 0.4545,
+      "val_accuracy": 0.7881,
+      "val_mono_f1": 0.6781,
+      "val_poly_f1": 0.7433,
+      "val_per_class_f1": [
+        0.8516,
+        0.4545,
+        0.8466
+      ],
+      "val_module_accuracy": {
+        "M07_mono": 0.9667,
+        "M18_mono": 0.5167,
+        "M23_mono": 0.7667,
+        "M29_poly": 0.8667,
+        "M33_poly": 0.7833,
+        "M36_poly": 0.8,
+        "M40_poly": 0.8167
+      },
+      "checkpoint_mb": 82.41,
+      "avg_epoch_seconds": 20.61,
+      "train_seconds": 1012.5,
+      "checkpoint_path": "C:\\Users\\Mohammed Abuseini\\Desktop\\Samsung Capstone Project\\SolarShield\\el\\models\\model5\\artifacts\\cv_dinov3_vit_small\\best_cv_fold5_dinov3_vit_small.pth"
+    }
+  ]
+}

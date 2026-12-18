@@ -1,0 +1,129 @@
+{
+  "modality": "el",
+  "pipeline_version": "v3",
+  "selection_mode": "5fold_module_cv_ensemble",
+  "decision_rule": "argmax",
+  "ordinal_cutpoints": null,
+  "models": [
+    {
+      "model_name": "vgg19_bn",
+      "weights_file": "el_model_fold1_vgg19_bn.pth",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "dropout": 0.5,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false
+    },
+    {
+      "model_name": "vgg19_bn",
+      "weights_file": "el_model_fold2_vgg19_bn.pth",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "dropout": 0.5,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false
+    },
+    {
+      "model_name": "vgg19_bn",
+      "weights_file": "el_model_fold3_vgg19_bn.pth",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "dropout": 0.5,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false
+    },
+    {
+      "model_name": "vgg19_bn",
+      "weights_file": "el_model_fold4_vgg19_bn.pth",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "dropout": 0.5,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false
+    },
+    {
+      "model_name": "vgg19_bn",
+      "weights_file": "el_model_fold5_vgg19_bn.pth",
+      "img_size": 300,
+      "input_mode": "el_clean_3ch",
+      "dropout": 0.5,
+      "use_aux_cell_type": true,
+      "cal_mode": "identity",
+      "temperature": 1.0,
+      "logit_bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tta_enabled": false
+    }
+  ],
+  "img_size": 300,
+  "input_mode": "el_clean_3ch",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "0 (No Defect)",
+    "1/3 (Low Defect Probability)",
+    "2/3 (High Defect Probability)",
+    "1 (Confirmed Defect)"
+  ],
+  "review_thresholds": {
+    "conf_threshold": 0.55,
+    "entropy_threshold": 0.75,
+    "flag_on_ensemble_disagreement": true
+  },
+  "image_sanity_limits": {
+    "min_aspect_ratio": 0.7,
+    "max_aspect_ratio": 1.4,
+    "color_diff_warn": 10.0,
+    "color_diff_reject": 25.0
+  },
+  "cv_summary": {
+    "dev_modules": 37,
+    "dev_cells": 2223,
+    "oof_argmax_macro_f1": 0.4542,
+    "oof_cutpoint_macro_f1": 0.4207
+  }
+}
