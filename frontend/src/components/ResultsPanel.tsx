@@ -257,9 +257,12 @@ export function ResultsPanel({
               <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold">
-                  Flagged for Qualified Inspector Review:{" "}
+                  Inspector review recommended.{" "}
                 </span>
-                <span>{result.review_reasons.join(" · ")}</span>
+                <span>{result.review_reasons
+                  .filter(reason => !warnings.length || !["Check image suitability", "input domain/resolution warning"].includes(reason))
+                  .map(reason => reason.replace(/_/g, " "))
+                  .join(" · ")}</span>
               </div>
             </div>
           )}
@@ -273,12 +276,6 @@ export function ResultsPanel({
             </div>
           ))}
         </div>
-      )}
-
-      {warnings.length > 0 && (
-        <p className="px-5 py-3 text-sm text-amber-950 bg-amber-50">
-          Predictions may be unreliable for this input. Confirm the image type before using the result.
-        </p>
       )}
 
       {/* Segmented Navigation Bar */}
