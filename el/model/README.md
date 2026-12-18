@@ -1,6 +1,6 @@
 # SolarShield EL Inspection Model (Model 5 Deployment Package)
 
-Self-contained inference package for **Model 5** (`2 x Swin-T + 2 x DINOv3-small`, 188.0 MB FP16) with calibrated probabilities, pure-PyTorch Grad-CAM++ crack localization, Layer-1 input rejection, and human-in-the-loop review flags.
+Self-contained inference package for **Model 5** (`2 x Swin-T + 2 x DINOv3-small`, 188.0 MB FP16) with calibrated probabilities, pure-PyTorch Grad-CAM++ visual attribution, Layer-1 input rejection, and human-in-the-loop review flags.
 
 ## Folder Contents
 
@@ -19,18 +19,7 @@ predictor = ELPredictor(config_path=cfg_path, device="cpu")
 prediction = predictor.predict(raw_bytes, include_xai=include_xai)
 ```
 
-No changes to `services.py`, `main.py`, `schemas.py`, or `ResultsPanel.tsx` are required once this `el/model/` folder is present on the integration branch.
-
-### Two Quick Integration Notes
-
-1. **`backend/Dockerfile`:** Add `timm` and `opencv-python-headless` to the Python dependencies and copy `el/model`:
-
-   ```dockerfile
-   RUN pip install --no-cache-dir -r /app/backend/requirements.txt matplotlib timm opencv-python-headless
-   COPY el/model /app/el/model
-   ```
-
-2. **`frontend/src/pages/ElInspectPage.tsx` (optional text update):** Update the subtitle/spec copy from `4 defect levels (0, 1/3, 2/3, 1)` to `3 screening classes: No Defect (0), Suspected (1/3–2/3), and Confirmed (1)` to match Model 5's deployed classes.
+The [Docker preview](../../README.md#docker-preview) bundles this package and its runtime dependencies. Open **EL Cell Inspection** to test the three screening classes.
 
 ## Quick Verification
 

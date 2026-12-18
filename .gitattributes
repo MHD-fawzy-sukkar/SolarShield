@@ -1,0 +1,2 @@
+# Match the byte-level checksum in the frozen EL evaluation on every platform.
+el/testing/EL_Results/test_predictions.csv text eol=crlf

@@ -6,11 +6,21 @@
 
 ---
 
-## Key Highlights (Thermal Inspection Branch)
+## Team preview
+
+[Start the Docker app](#docker-preview) and open **EL Cell Inspection**. This branch includes all four Model 5 checkpoints. Thermal inspection requires three separate weight files. The benchmark page displays recorded test results even when live thermal inference is unavailable.
+
+### EL cell inspection
+
+Model 5 combines two Swin-T and two DINOv3-small checkpoints. Upload a single grayscale EL cell, ideally 300 × 300 pixels. The three screening classes are No Defect (0), Suspected Defect (1/3 and 2/3), and Confirmed Defect (1). Grad-CAM++ highlights regions that influenced the prediction.
+
+On 401 cells from seven held-out modules, the model achieved 74.81% accuracy and 0.6906 macro F1, below the 0.75 target. Suspected Defect had the lowest F1 (0.3784). See the [EL evaluation](el/testing/README.md).
+
+### Thermal benchmark
 
 | Metric | Result (Held-Out Test Set, `2,996` Images) | Project Target |
 |---|---:|---:|
-| **Deployed Model** | **Soft Voting Ensemble** (`EfficientNet-B0 + DenseNet121 + MobileNetV3-Large`) | — |
+| **Evaluated Model** | **Soft Voting Ensemble** (`EfficientNet-B0 + DenseNet121 + MobileNetV3-Large`) | — |
 | **Test Macro F1-Score** | **`0.7488`** | `≥ 0.7000` |
 | **Test Accuracy** | **`85.81%`** | — |
 | **Calibrated ECE** | **`0.0177`** *(reduced from `0.0515` raw)* | Calibrated (`Temperature Scaling`) |
@@ -26,7 +36,12 @@
 SolarShield/
 ├── README.md                              # Project overview, methodology & verified results
 ├── docker-compose.yml                     # Full stack: PostgreSQL 16 + FastAPI + React/Nginx
+├── el/
+│   ├── model/                             # EL runtime and four Model 5 checkpoints
+│   ├── models/                            # Training experiments
+│   └── testing/                           # Held-out predictions and reports
 ├── thermal/
+│   ├── scripts/                           # Dataset preparation and validation
 │   ├── data/processed/                    # Stratified 70/15/15 splits (train, validation, test)
 │   └── model/
 │       ├── THERMAL_MODEL_DOCUMENTATION.md # Full technical report & experimental methodology
@@ -143,7 +158,7 @@ Full technical details are documented in [thermal/model/THERMAL_MODEL_DOCUMENTAT
 ## 4. Full-Stack Web Application
 
 ### Features Implemented
-- **Separate Inspection Modes:** Dedicated **Thermal Module Inspection** screen (active with frozen calibrated ensemble) and **EL Cell Inspection** screen (ready to auto-activate upon EL checkpoint handoff).
+- **Separate Inspection Modes:** Each inspection screen activates when its predictor loads at backend startup.
 - **Shared Inspection Results Workbench:**
   - Calibrated class probability distribution bars, entropy ratio, ensemble disagreement, and CPU latency telemetry.
   - **Layer-1 Input Sanity & Domain Gate:** Rejects corrupt, blank, under-resolution (`<16×16`), or extreme-aspect files (`422`); emits warnings and forces `review_flag = True` on out-of-domain / high-saturation visible RGB photos.
@@ -158,7 +173,7 @@ Full technical details are documented in [thermal/model/THERMAL_MODEL_DOCUMENTAT
 |---|---|---|
 | `GET` | `/health` | Model readiness & database engine status |
 | `POST` | `/api/v1/inspect/thermal` | Run calibrated Thermal ensemble + HiResCAM + persist record |
-| `POST` | `/api/v1/inspect/el` | Run EL cell classifier (auto-enabled when EL weights are present) |
+| `POST` | `/api/v1/inspect/el` | Run EL cell classifier |
 | `GET` | `/api/v1/samples/thermal` | List curated held-out verification & out-of-domain samples |
 | `POST` | `/api/v1/samples/thermal/{sample_id}/inspect` | Screen a curated verification sample |
 | `GET` | `/api/v1/inspections` | Filterable inspection history log |
@@ -171,14 +186,35 @@ Full technical details are documented in [thermal/model/THERMAL_MODEL_DOCUMENTAT
 
 ## 5. Quick Start
 
-### Option A: Docker Compose (PostgreSQL 16 + FastAPI + React/Nginx)
-```bash
-docker compose up --build
-```
-- Web Application: `http://localhost:3000`
-- FastAPI Docs: `http://localhost:8000/docs`
+### Docker preview
 
-### Option B: Local Development
+With Git and Docker Compose v2 installed, start a fresh checkout:
+
+```bash
+git clone --branch integration/final --single-branch https://github.com/MHD-fawzy-sukkar/SolarShield.git
+cd SolarShield
+docker compose up -d --build --wait
+```
+
+For an existing checkout on this branch, run the last command from the repository root. The initial build downloads CPU PyTorch and the application dependencies.
+
+1. Open [SolarShield](http://127.0.0.1:3010) and choose **EL Cell Inspection**. [Health](http://127.0.0.1:3010/health) should report `el_model_ready: true` and `database_engine: postgresql`.
+2. Download [cell1566.png](https://raw.githubusercontent.com/zae-bayern/elpv-dataset/93e82ae507c36b3f2c8227eade8b792fcbefcca6/src/elpv_dataset/data/images/cell1566.png) and [cell0421.png](https://raw.githubusercontent.com/zae-bayern/elpv-dataset/93e82ae507c36b3f2c8227eade8b792fcbefcca6/src/elpv_dataset/data/images/cell0421.png) from ELPV. Run each separately. Expect No Defect (about 92%) and Confirmed Defect (about 95%), respectively.
+3. Open **Visual Attribution** to inspect the overlay, then reopen both records in **Inspection Log**.
+
+[API docs](http://127.0.0.1:8010/docs) are available on port 8010. Override the host ports with `SOLARSHIELD_WEB_PORT` and `SOLARSHIELD_API_PORT`. PostgreSQL uses an internal network and the persistent `pgdata` volume. Run `docker compose down` to stop the stack while retaining records.
+
+### Activate thermal inspection
+
+Place the evaluated checkpoints next to the existing `thermal_config.json` in `thermal/model/artifacts/`:
+
+- `efficientnet_b0.pt`
+- `densenet121.pt`
+- `mobilenet_v3_large.pt`
+
+Compose mounts that directory read-only. Run `docker compose restart backend`, wait for [health](http://127.0.0.1:3010/health) to show `thermal_model_ready: true`, then refresh the page. If a model stays offline, check `docker compose logs backend`. Verify the two thermal crops against the [recorded demo](thermal/model/artifacts/05_live_demo/live_demo_summary.md): 18343 (No-Anomaly) and 1304 (Diode). Downloading the raw dataset is optional for file uploads.
+
+### Local development
 1. **Install Python dependencies & start Backend (`port 8000`):**
 ```bash
 pip install -r thermal/model/requirements.txt -r backend/requirements.txt
