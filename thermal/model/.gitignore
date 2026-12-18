@@ -1,9 +1,6 @@
-# Keep heavy checkpoints, temp runs, and local secrets out of Git
+# Keep temporary training runs, raw logit caches, and local secrets out of Git.
+# Frozen production ensemble weights in artifacts/*.pt (59 MB total) ARE tracked for plug-and-play deployment.
 runs/
-artifacts/*.pt
-artifacts/*.pth
-artifacts/**/*.pt
-artifacts/**/*.pth
 artifacts/**/*.npz
 __pycache__/
 *.pyc
