@@ -6,6 +6,7 @@ import base64
 import csv
 from io import BytesIO
 import json
+import logging
 from pathlib import Path
 import sys
 from typing import Any
@@ -28,38 +29,58 @@ for p in (str(THERMAL_MODEL_DIR), str(EL_MODEL_DIR)):
 
 _thermal_predictor = None
 _el_predictor = None
+logger = logging.getLogger(__name__)
+
+
+def _load_predictor(mode: str, artifacts: Path):
+    config_path = artifacts / f"{mode}_config.json"
+    try:
+        entries = json.loads(config_path.read_text(encoding="utf-8"))["models"]
+        if not entries:
+            raise ValueError("Empty model list")
+        for entry in entries:
+            weight = artifacts / entry["weights_file"]
+            if not weight.is_file():
+                logger.warning("%s unavailable: missing %s", mode, weight.name)
+                return None
+
+        if mode == "el":
+            from el_inference import ELPredictor
+
+            return ELPredictor(config_path=config_path, device="cpu")
+
+        from thermal_inference import ThermalPredictor
+
+        return ThermalPredictor(config_path=config_path, device="cpu")
+    except Exception:
+        # A broken checkpoint or missing runtime must not disable the other inspection mode.
+        logger.exception("Could not load %s predictor", mode)
+        return None
+
+
+def load_predictors() -> None:
+    global _thermal_predictor, _el_predictor
+    _thermal_predictor = _load_predictor("thermal", THERMAL_ARTIFACTS_DIR)
+    _el_predictor = _load_predictor("el", EL_ARTIFACTS_DIR)
 
 
 def is_thermal_ready() -> bool:
-    return (THERMAL_ARTIFACTS_DIR / "thermal_config.json").is_file()
+    return _thermal_predictor is not None
 
 
 def is_el_ready() -> bool:
-    return (EL_ARTIFACTS_DIR / "el_config.json").is_file()
+    return _el_predictor is not None
 
 
 def get_thermal_predictor():
-    global _thermal_predictor
     if _thermal_predictor is None:
-        from thermal_inference import DEFAULT_CONFIG_PATH, ThermalPredictor
-
-        if not DEFAULT_CONFIG_PATH.is_file():
-            raise RuntimeError("Thermal model artifacts not found.")
-        _thermal_predictor = ThermalPredictor(config_path=DEFAULT_CONFIG_PATH, device="cpu")
+        raise RuntimeError("Thermal model unavailable. Check the weights and restart the backend.")
     return _thermal_predictor
 
 
 def get_el_predictor():
-    global _el_predictor
     if _el_predictor is None:
-        cfg_path = EL_ARTIFACTS_DIR / "el_config.json"
-        if not cfg_path.is_file():
-            raise RuntimeError(
-                "EL model checkpoint is not yet integrated. Place el_config.json and weights inside el/model/artifacts/."
-            )
-        from el_inference import ELPredictor
-
-        _el_predictor = ELPredictor(config_path=cfg_path, device="cpu")
+        raise RuntimeError("EL model unavailable. Check the weights and restart the backend.")
     return _el_predictor
 
 

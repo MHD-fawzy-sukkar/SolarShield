@@ -121,9 +121,7 @@ export function ResultsPanel({
           No Inspection Loaded
         </h3>
         <p className="text-[13px] text-slate-500 max-w-sm mt-1.5 leading-relaxed">
-          Upload a photovoltaic module image or select a held-out sample on the left
-          to view calibrated class probabilities, HiResCAM attention regions, and the
-          inspector sign-off worksheet.
+          Run an inspection to see class probabilities and review the result.
         </p>
       </div>
     );
@@ -525,7 +523,7 @@ export function ResultsPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-[13px] font-semibold text-slate-900">
-                  {result.xai_method ?? "HiResCAM"} Spatial Attribution
+                  {result.xai_method ?? "Model"} Spatial Attribution
                 </h3>
                 <p className="text-[12px] text-slate-500">
                   Highlights regions driving the{" "}
@@ -566,13 +564,13 @@ export function ResultsPanel({
               {visualView === "panel" && result.comparison_panel_base64 ? (
                 <img
                   src={`data:image/png;base64,${result.comparison_panel_base64}`}
-                  alt="Original vs HiResCAM side-by-side comparison"
+                  alt="Original and attention overlay"
                   className="max-h-[340px] w-auto object-contain rounded-xs"
                 />
               ) : visualView === "overlay" && result.attention_map_base64 ? (
                 <img
                   src={`data:image/png;base64,${result.attention_map_base64}`}
-                  alt="HiResCAM attention overlay"
+                  alt="Model attention overlay"
                   className="max-h-[340px] w-auto object-contain rounded-xs"
                 />
               ) : result.original_image_base64 ? (

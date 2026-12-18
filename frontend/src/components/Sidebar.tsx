@@ -32,7 +32,7 @@ const NAV_ITEMS: {
   {
     id: "el",
     label: "EL Cell Inspection",
-    sublabel: "ELPV · 4 Defect Levels",
+    sublabel: "ELPV · 3 Classes",
     icon: ScanLine,
   },
   {

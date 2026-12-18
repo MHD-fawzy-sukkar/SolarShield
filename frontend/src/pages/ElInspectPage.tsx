@@ -21,6 +21,7 @@ export function ElInspectPage({
   const [result, setResult] = useState<InspectionDetail | null>(null);
 
   const handleRunFile = async (file: File) => {
+    setResult(null);
     setLoading(true);
     setError(null);
     try {
@@ -41,8 +42,7 @@ export function ElInspectPage({
             Electroluminescence (EL) Cell Inspection
           </h1>
           <p className="text-[13px] text-slate-600 mt-0.5">
-            Individual solar cell defect-probability screening across four ELPV severity
-            levels (0, 1/3, 2/3, 1).
+            Model 5 screens individual cells for three classes: No Defect, Suspected Defect, and Confirmed Defect.
           </p>
         </div>
         <div className="text-[11px] font-mono text-slate-500 bg-white border border-slate-200 rounded px-2.5 py-1 self-start sm:self-auto">
@@ -56,11 +56,11 @@ export function ElInspectPage({
             title="Upload EL Solar Cell Image"
             specLines={[
               "Designed for grayscale 300×300 electroluminescence cell images (ZAE Bayern ELPV domain).",
-              "Predicts calibrated probabilities across 4 defect levels: 0 (No Defect), 1/3, 2/3, and 1.",
-              "Uses identical Layer-1 image sanity checks and HiResCAM / Grad-CAM++ attribution.",
+              "The two intermediate ELPV labels (1/3 and 2/3) both map to Suspected Defect.",
+              "Grad-CAM++ highlights regions that influenced the prediction.",
             ]}
             disabled={!elReady}
-            disabledReason="EL model checkpoint is awaiting handoff from the EL training branch. Once el_config.json and weights are placed in el/model/artifacts/, this screen activates automatically."
+            disabledReason="EL inspection is unavailable. Check the model files and restart the backend."
             loading={loading}
             error={error}
             includeXai={includeXai}

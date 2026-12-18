@@ -189,7 +189,7 @@ export function UploadZone({
               disabled={disabled || loading}
               className="rounded border-slate-300 text-amber-600 focus:ring-amber-600"
             />
-            Generate HiResCAM attention overlay
+            Generate attention overlay
           </label>
 
           <button

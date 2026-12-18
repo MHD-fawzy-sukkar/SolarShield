@@ -86,7 +86,7 @@ export function App() {
       <main className="flex-1 min-w-0 px-5 sm:px-8 py-6 max-w-[1440px]">
         {active === "thermal" && (
           <ThermalInspectPage
-            thermalReady={health?.thermal_model_ready ?? true}
+            thermalReady={health?.thermal_model_ready ?? false}
             genaiConfig={genaiConfig}
             onOpenGenAISettings={() => setGenaiModalOpen(true)}
           />

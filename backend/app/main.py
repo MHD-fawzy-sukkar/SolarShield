@@ -30,6 +30,7 @@ from .services import (
     is_el_ready,
     is_thermal_ready,
     list_thermal_samples,
+    load_predictors,
     load_thermal_benchmarks,
 )
 
@@ -37,6 +38,7 @@ from .services import (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    load_predictors()
     yield
 
 
@@ -150,8 +152,6 @@ async def inspect_thermal(
     include_xai: bool = Query(default=True),
     db: Session = Depends(get_db),
 ):
-    from thermal_inference import InvalidThermalImageError
-
     if file.content_type and not file.content_type.startswith("image/"):
         raise HTTPException(
             status_code=400,
@@ -169,7 +169,7 @@ async def inspect_thermal(
 
     try:
         prediction = predictor.predict(raw_bytes, include_xai=include_xai)
-    except InvalidThermalImageError as err:
+    except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err)) from err
 
     rec = _persist_prediction(
@@ -229,8 +229,6 @@ def inspect_thermal_sample(
     include_xai: bool = Query(default=True),
     db: Session = Depends(get_db),
 ):
-    from thermal_inference import InvalidThermalImageError
-
     try:
         raw_bytes, fname, _media = get_thermal_sample_bytes(sample_id)
     except KeyError as err:
@@ -245,7 +243,7 @@ def inspect_thermal_sample(
 
     try:
         prediction = predictor.predict(raw_bytes, include_xai=include_xai)
-    except InvalidThermalImageError as err:
+    except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err)) from err
 
     rec = _persist_prediction(
